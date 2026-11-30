@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img">
+  <title>Ajay Surya Senthilrajan</title>
+  <desc>ajaysurya1221 · applied AI engineer · Bengaluru. Ajay Surya Senthilrajan. I build tests that tell you whether a change made an AI agent worse. a real ARCI run · 30 Nov 2026. From round 1 to round 11, the orange BLOCK score crosses bar 40 and ends at 57.3692. The blue PASS score ends at 0.00350762. BLOCK · exit 1.</desc>
+  <rect x="0.5" y="0.5" width="899" height="319" fill="#0D1117" rx="16" stroke="#3D444D" stroke-width="1" />
+  <text x="40" y="63" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start">ajaysurya1221 · applied AI engineer · Bengaluru</text>
+  <text x="40" y="133" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="54" font-weight="700" text-anchor="start">Ajay Surya</text>
+  <text x="40" y="188" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="54" font-weight="700" text-anchor="start">Senthilrajan</text>
+  <text x="40" y="236" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">I build tests that tell you whether a change</text>
+  <text x="40" y="261" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">made an AI agent worse.</text>
+  <!-- Source: docs/results/plugin-eval-2026-11-30/v1-v3-report.txt -->
+  <line x1="540" y1="192" x2="853" y2="192" stroke="#21262D" />
+  <line x1="540" y1="156" x2="853" y2="156" stroke="#21262D" />
+  <line x1="540" y1="120" x2="853" y2="120" stroke="#21262D" />
+  <line x1="540" y1="84" x2="853" y2="84" stroke="#21262D" />
+  <line x1="540" y1="228" x2="853" y2="228" stroke="#30363D" />
+  <line x1="540" y1="62.32584" x2="853" y2="62.32584" stroke="#F0F6FC" stroke-dasharray="4 5" />
+  <text x="532" y="66.32584" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="end">bar 40</text>
+  <polyline points="540,120 568.454545,113.808059 596.909091,107.430277 625.363636,100.873198 653.818182,94.146949 682.272727,87.264573 710.727273,80.240922 739.181818,73.091633 767.636364,69.347396 796.090909,71.169438 824.545455,63.980755 853,56.687563" fill="none" stroke="#E0702A" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="320.578147" stroke-dashoffset="0">
+    <animate attributeName="stroke-dashoffset" from="320.578147" to="0" begin="0s" dur="4.4s" />
+  </polyline>
+  <polyline points="540,120 568.454545,131.837611 596.909091,141.981408 625.363636,150.899006 653.818182,159.057674 682.272727,166.792117 710.727273,174.302811 739.181818,181.699212 767.636364,190.236389 796.090909,193.795772 824.545455,201.090938 853,208.379549" fill="none" stroke="#4493F8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="325.895746" stroke-dashoffset="0">
+    <animate attributeName="stroke-dashoffset" from="325.895746" to="0" begin="0s" dur="4.4s" />
+  </polyline>
+  <circle cx="853" cy="56.687563" r="5" fill="#E0702A" stroke="#0D1117" stroke-width="2">
+    <set attributeName="opacity" to="0" begin="0s" end="4.4s" />
+  </circle>
+  <circle cx="853" cy="56.687563" r="11" fill="none" stroke="#E0702A" stroke-width="1.5">
+    <set attributeName="opacity" to="0" begin="0s" end="4.4s" />
+  </circle>
+  <text x="540" y="250" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start">round 1</text>
+  <text x="853" y="250" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="end">round 11</text>
+  <text x="526" y="286" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start">a real ARCI run · 30 Nov 2026</text>
+  <g>
+    <rect x="738" y="265" width="132" height="33" fill="none" rx="6" stroke="#E0702A" stroke-width="1.5" />
+    <text x="804" y="286" fill="#F0F6FC" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" text-anchor="middle">BLOCK · exit 1</text>
+    <set attributeName="opacity" to="0" begin="0s" end="4.4s" />
+  </g>
+</svg>
