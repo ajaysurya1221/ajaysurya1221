@@ -5,7 +5,7 @@
 
 I build AI systems that connect language models to data and tools, and the tests that tell you when a change made them worse. At work that means agentic retrieval; in the open it means **ARCI**, where every gating verdict comes with the rule it was judged by and the files to recount it.
 
-**Open to senior individual contributor roles across applied AI, generative AI and machine learning.** Bengaluru first, Chennai second. Available immediately.
+**Open to senior individual contributor roles across applied AI, generative AI and machine learning.** Available immediately.
 
 **[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [Engineering evidence (PDF)](showcase/Ajay_Surya_Engineering_Evidence.pdf)**
 
