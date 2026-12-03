@@ -5,7 +5,7 @@
 
 I build AI systems that connect language models to data and tools, and the tests that tell you when a change made them worse. At work that means agentic retrieval; in the open it means **ARCI**, where every gating verdict comes with the rule it was judged by and the files to recount it.
 
-**Open to senior individual contributor roles across applied AI, generative AI and machine learning.** Available immediately.
+**Open to senior individual contributor roles in Bengaluru across applied AI, generative AI and machine learning.** Available immediately.
 
 **[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [Engineering evidence (PDF, 2 Nov 2026)](showcase/Ajay_Surya_Engineering_Evidence.pdf)**
 
@@ -69,10 +69,10 @@ With uv installed, try ARCI's offline demo, with no account and no API key: `uvx
 ## Experience
 
 **Redica Systems** · Data Engineer II (MLE) · July 2024 to present<br>
-Agentic retrieval: GraphRAG, text-to-SQL, retrieval exposed as MCP tools, and memory across interactions. OCR engineering end to end, from model choice to retries and quality checks. Employer implementation and customer material remain private.
+Contributed to regulatory-document Q&A using LangGraph orchestration, document retrieval, Neo4j graph queries, text-to-SQL and MCP tools, and worked on conversational context handling in Python/FastAPI services. Owned OCR engineering from server/model selection through resource optimisation, retries and quality checks. Employer implementation and customer material remain private.
 
 **Zolvit (formerly Vakilsearch)** · Software Engineer, ML<br>
-Legal-document search, summarisation and extraction. Open-source language models adapted with continued pre-training and parameter-efficient fine-tuning.
+Built legal-document search, summarisation and structured extraction, including hybrid semantic and keyword retrieval and Indian address segmentation.
 
 `Python` · `FastAPI` · `AWS` · `PyTorch` · `Docker` · `MCP` · `sequential testing`
 
