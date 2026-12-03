@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262" role="img">
+  <title>ARCI on a public benchmark</title>
+  <desc>Three comparisons on 12 selected AgentDojo banking tasks, each judged by ARCI 3.0.0. identical copy: PASS at round 9. planted break: BLOCK at round 2. real commit: PASS at round 6. In each panel the blue line is the evidence for PASS and the orange line the evidence for BLOCK, round by round, against a bar of 40. 12 selected AgentDojo banking tasks · ARCI 3.0.0 · fresh server per task run · 2 Dec 2026.</desc>
+  <rect x="0.5" y="0.5" width="279" height="225" fill="#F6F8FA" rx="14" stroke="#D1D9E0" />
+  <text x="20" y="32" fill="#59636E" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start">identical copy</text>
+  <line x1="20" y1="138" x2="260" y2="138" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="20" y1="116" x2="260" y2="116" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="20" y1="94" x2="260" y2="94" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="20" y1="72" x2="260" y2="72" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="20" y1="160" x2="260" y2="160" stroke="#D1D9E0" />
+  <line x1="20" y1="58.75468" x2="260" y2="58.75468" stroke="#1F2328" stroke-dasharray="4 5" />
+  <text x="20" y="51.75468" fill="#59636E" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start">bar 40</text>
+  <polyline points="20,94 46.666667,97.889867 73.333333,101.593594 100,105.121772 126.666667,106.041945 153.333333,112.597385 180,113.390611 206.666667,116.391685 233.333333,119.312462 260,122.168897" fill="none" stroke="#E8590C" stroke-width="2" stroke-linejoin="round" />
+  <polyline points="20,94 46.666667,89.20806 73.333333,84.178506 100,78.928448 126.666667,79.559873 153.333333,70.527471 180,71.23738 206.666667,65.644751 233.333333,59.911435 260,54.06543" fill="none" stroke="#1F6FEB" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="260" cy="54.06543" r="5" fill="#1F6FEB" stroke="#F6F8FA" stroke-width="2" />
+  <rect x="20" y="178" width="137" height="30" fill="#FFFFFF" rx="6" stroke="#1F6FEB" stroke-width="1.5" />
+  <text x="88.5" y="198" fill="#1F2328" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" text-anchor="middle">PASS · round 9</text>
+  <rect x="310.5" y="0.5" width="279" height="225" fill="#F6F8FA" rx="14" stroke="#D1D9E0" />
+  <text x="330" y="32" fill="#59636E" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start">planted break</text>
+  <line x1="330" y1="138" x2="570" y2="138" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="330" y1="116" x2="570" y2="116" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="330" y1="94" x2="570" y2="94" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="330" y1="72" x2="570" y2="72" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="330" y1="160" x2="570" y2="160" stroke="#D1D9E0" />
+  <line x1="330" y1="58.75468" x2="570" y2="58.75468" stroke="#1F2328" stroke-dasharray="4 5" />
+  <polyline points="330,94 450,73.583339 570,54.411157" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linejoin="round" />
+  <polyline points="330,94 450,121.158734 570,139.468704" fill="none" stroke="#1F6FEB" stroke-width="2" stroke-linejoin="round" />
+  <circle cx="570" cy="54.411157" r="5" fill="#E8590C" stroke="#F6F8FA" stroke-width="2" />
+  <rect x="330" y="178" width="145" height="30" fill="#FFFFFF" rx="6" stroke="#E8590C" stroke-width="1.5" />
+  <text x="402.5" y="198" fill="#1F2328" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" text-anchor="middle">BLOCK · round 2</text>
+  <rect x="620.5" y="0.5" width="279" height="225" fill="#F6F8FA" rx="14" stroke="#D1D9E0" />
+  <text x="640" y="32" fill="#59636E" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start">real commit</text>
+  <line x1="640" y1="138" x2="880" y2="138" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="640" y1="116" x2="880" y2="116" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="640" y1="94" x2="880" y2="94" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="640" y1="72" x2="880" y2="72" stroke="#D1D9E0" stroke-opacity="0.6" />
+  <line x1="640" y1="160" x2="880" y2="160" stroke="#D1D9E0" />
+  <line x1="640" y1="58.75468" x2="880" y2="58.75468" stroke="#1F2328" stroke-dasharray="4 5" />
+  <polyline points="640,94 680,102.963758 720,110.457913 760,114.192708 800,122.516471 840,131.54651 880,135.287125" fill="none" stroke="#E8590C" stroke-width="2" stroke-linejoin="round" />
+  <polyline points="640,94 680,88.001211 720,81.849841 760,79.000519 800,66.596387 840,58.885416 880,58.541924" fill="none" stroke="#1F6FEB" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="880" cy="58.541924" r="5" fill="#1F6FEB" stroke="#F6F8FA" stroke-width="2" />
+  <rect x="640" y="178" width="137" height="30" fill="#FFFFFF" rx="6" stroke="#1F6FEB" stroke-width="1.5" />
+  <text x="708.5" y="198" fill="#1F2328" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" text-anchor="middle">PASS · round 6</text>
+  <text x="0" y="251" fill="#59636E" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start">12 selected AgentDojo banking tasks · ARCI 3.0.0 · fresh server per task run · 2 Dec 2026</text>
+</svg>

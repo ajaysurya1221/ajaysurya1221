@@ -27,7 +27,7 @@
   <circle cx="853" cy="56.687563" r="11" fill="none" stroke="#E0702A" stroke-width="1.5">
     <set attributeName="opacity" to="0" begin="0s" end="4.4s" />
   </circle>
-  <text x="540" y="250" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start">round 1</text>
+  <text x="540" y="250" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start">start</text>
   <text x="853" y="250" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="end">round 11</text>
   <text x="526" y="286" fill="#9198A1" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start">a real ARCI run · 30 Nov 2026</text>
   <g>
