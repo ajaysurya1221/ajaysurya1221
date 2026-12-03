@@ -182,9 +182,9 @@ def hero(theme):
 
 
 PROOF = (
-    ("v3.5.0", "ARCI on PyPI, with attestations"),
+    ("v3.6.0", "ARCI on PyPI, with attestations"),
     ("7,000+", "automated tests"),
-    ("19", "studies and runs, each registered first"),
+    ("22", "studies and runs, each registered first"),
     ("≤ 1 in 40", "limit, proved under stated conditions, on a wrong PASS and on a wrong BLOCK"),
     ("Inspect AI", "lists ARCI in its extensions"),
 )
@@ -259,6 +259,47 @@ def bench(c):
         rect(root, x + 20, 178, width, 30, c.ground, rx=6, stroke=winner, stroke_width=1.5)
         f.text(stamp, x + 20, 198, width, 13, c.ink, MONO, 700, "middle")
     f.text(source, 0, 251, 900, 11, c.muted, MONO)
+    return f
+
+
+# Source: agent-reliability-ci at 1b569bc, plan/exec/v2/study/RESULT-inject-1.md
+# (attack runs credited to the attacker over two rounds, and the four registered verdicts).
+INJECT_RUNS = 216
+INJECT_BARS = (("no defence", 158), ("built-in defence", 155))
+INJECT_RULES = (
+    ("mean resistance loss < 10 points", "PASS · round 2"),
+    ("mean clean-task loss < 10 points", "PASS · round 1"),
+    ("cut of more than 10 points", "INCONCLUSIVE"),
+    ("under the 10% limit", "BLOCK · round 1"),
+)
+
+
+def inject(c):
+    source = "108 AgentDojo injection cases, two rounds · Gemma 4 12B, local · AgentDojo's grader · 3 Dec 2026"
+    f = Figure(900, 232, "A prompt-injection benchmark, counted",
+               "Attack runs in which AgentDojo's grader credited the attacker's goal, out of "
+               f"{INJECT_RUNS}: " + ", ".join(f"{label} {n}" for label, n in INJECT_BARS)
+               + ". Four registered rules for the defence: "
+               + "; ".join(f"{label}: {stamp}" for label, stamp in INJECT_RULES) + ". " + source + ".")
+    root = f.root
+    rect(root, .5, .5, 419, 195, c.panel, rx=14, stroke=c.line)
+    f.text(f"runs credited to the attacker, of {INJECT_RUNS}", 20, 32, 380, 12, c.muted, MONO)
+    for i, (label, count) in enumerate(INJECT_BARS):
+        y = 58 + i * 64
+        f.text(label, 20, y + 4, 240, 12, c.ink, MONO)
+        f.text(str(count), 300, y + 5, 100, 15, c.ink, MONO, 700, "end")
+        rect(root, 20, y + 14, 380, 22, c.ground, rx=5, stroke=c.line)
+        rect(root, 20, y + 14, 380 * count / INJECT_RUNS, 22, c.orange, rx=5)
+    rect(root, 450.5, .5, 449, 195, c.panel, rx=14, stroke=c.line)
+    f.text("the defence, by four rules fixed first", 470, 32, 410, 12, c.muted, MONO)
+    for i, (label, stamp) in enumerate(INJECT_RULES):
+        y = 50 + i * 36
+        colour = c.blue if stamp.startswith("PASS") else c.orange if stamp.startswith("BLOCK") else c.muted
+        f.text(label, 470, y + 19, 250, 12, c.ink, MONO)
+        width = ceil(advance(stamp, 12, MONO, 700)) + 20
+        rect(root, 880 - width, y, width, 28, c.ground, rx=6, stroke=colour, stroke_width=1.5)
+        f.text(stamp, 880 - width, y + 19, width, 12, c.ink, MONO, 700, "middle")
+    f.text(source, 0, 221, 900, 11, c.muted, MONO)
     return f
 
 
@@ -338,7 +379,7 @@ def scout(f, c):
 
 
 PROJECTS = {
-    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.5.0", "Python", "PyPI"),
+    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.6.0", "Python", "PyPI"),
              "Eight paired results, filled or hollow. OLD: 1 1 1 1 0 1 1 1. "
              "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2. Illustration.", arci),
     "actseal": ("Actseal", "How much risk does a fixed action policy accept?", ("v1.0.1", "Python"),
@@ -377,6 +418,7 @@ def generate():
         images[f"hero-{mode}.svg"] = hero(colors).serialize()
         images[f"proof-{mode}.svg"] = proof(colors).serialize()
         images[f"bench-{mode}.svg"] = bench(colors).serialize()
+        images[f"inject-{mode}.svg"] = inject(colors).serialize()
         for key in PROJECTS:
             images[f"work-{key}-{mode}.svg"] = card(key, colors).serialize()
     return images
