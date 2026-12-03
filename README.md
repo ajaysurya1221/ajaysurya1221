@@ -7,7 +7,7 @@ I build AI systems that connect language models to data and tools, and the tests
 
 **Open to senior individual contributor roles across applied AI, generative AI and machine learning.** Available immediately.
 
-**[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [Engineering evidence (PDF)](showcase/Ajay_Surya_Engineering_Evidence.pdf)**
+**[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [Engineering evidence (PDF, 2 Nov 2026)](showcase/Ajay_Surya_Engineering_Evidence.pdf)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/proof-dark.svg">
@@ -68,7 +68,7 @@ With uv installed, try ARCI's offline demo, with no account and no API key: `uvx
 
 ## Experience
 
-**Redica Systems** · Data Engineer II (MLE)<br>
+**Redica Systems** · Data Engineer II (MLE) · July 2024 to present<br>
 Agentic retrieval: GraphRAG, text-to-SQL, retrieval exposed as MCP tools, and memory across interactions. OCR engineering end to end, from model choice to retries and quality checks. Employer implementation and customer material remain private.
 
 **Zolvit (formerly Vakilsearch)** · Software Engineer, ML<br>
