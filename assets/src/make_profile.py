@@ -171,7 +171,7 @@ def hero(theme):
                           stroke=DARK.ground, stroke_width=2))
     hide_during_draw(node(root, "circle", cx=right, cy=y, r=11, fill="none",
                           stroke=DARK.orange, stroke_width=1.5))
-    f.text("round 1", left, 250, 90, 11, DARK.muted, MONO)
+    f.text("start", left, 250, 90, 11, DARK.muted, MONO)
     f.text("round 11", right - 90, 250, 90, 11, DARK.muted, MONO, align="end")
     f.text(source, 526, 286, 208, 11, DARK.muted, MONO)
     group = node(root, "g")
@@ -182,10 +182,10 @@ def hero(theme):
 
 
 PROOF = (
-    ("v3.0.0", "ARCI on PyPI, signed builds"),
-    ("6,800+", "automated tests"),
-    ("12", "studies and runs, each registered first"),
-    ("≤ 1 in 40", "for a wrong PASS, and for a wrong BLOCK, under stated conditions"),
+    ("v3.5.0", "ARCI on PyPI, with attestations"),
+    ("7,000+", "automated tests"),
+    ("19", "studies and runs, each registered first"),
+    ("≤ 1 in 40", "limit, proved under stated conditions, on a wrong PASS and on a wrong BLOCK"),
     ("Inspect AI", "lists ARCI in its extensions"),
 )
 
@@ -200,6 +200,65 @@ def proof(c):
             line(f.root, x, 20, x, 150, c.line)
         f.text(value, x + 12, 58, 168, 28, c.ink, weight=700)
         f.paragraph(label, x + 12, 88, 156, 11.5, 17, 153, c.muted, MONO)
+    return f
+
+
+# Source: agent-reliability-ci at 87db53f,
+# plan/exec/v2/study/adojo-2/evidence/campaigns/B-*/campaign/round-*/decision.json
+# Each tuple starts at the stake of 1 and then holds one value per round.
+BENCH = (
+    ("identical copy", "PASS", 9,
+     (1, 1.65126, 2.79532, 4.84251, 4.53283, 11.6663, 10.8309, 19.448, 35.4389, 65.3443),
+     (1, .665561, .451686, .312223, .283556, .142779, .131404, .0959834, .0707023, .0524319)),
+    ("planted break", "BLOCK", 2,
+     (1, .058279, .00857513),
+     (1, 8.47286, 63.0221)),
+    ("real commit", "PASS", 6,
+     (1, 1.87358, 3.56681, 4.80612, 17.6043, 39.4564, 40.9007),
+     (1, .391342, .178613, .120823, .0505588, .019649, .0132835)),
+)
+
+
+def bench(c):
+    source = "12 selected AgentDojo banking tasks · ARCI 3.0.0 · fresh server per task run · 2 Dec 2026"
+    f = Figure(900, 262, "ARCI on a public benchmark",
+               "Three comparisons on 12 selected AgentDojo banking tasks, each judged by ARCI 3.0.0. "
+               + " ".join(f"{label}: {verdict} at round {rounds}." for label, verdict, rounds, _, _ in BENCH)
+               + " In each panel the blue line is the evidence for PASS and the orange line the "
+               "evidence for BLOCK, round by round, against a bar of 40. " + source + ".")
+    root = f.root
+    for i, (label, verdict, rounds, passing, blocking) in enumerate(BENCH):
+        x = i * 310
+        rect(root, x + .5, .5, 279, 225, c.panel, rx=14, stroke=c.line)
+        f.text(label, x + 20, 32, 240, 12, c.muted, MONO)
+        left, right, top, bottom = x + 20, x + 260, 50, 160
+
+        def chart_y(value):
+            return bottom - (log10(value) + 3) * (bottom - top) / 5
+
+        for value in (.01, .1, 1, 10):
+            y = chart_y(value)
+            line(root, left, y, right, y, c.line, stroke_opacity=.6)
+        line(root, left, bottom, right, bottom, c.line)
+        y = chart_y(40)
+        line(root, left, y, right, y, c.ink, stroke_dasharray="4 5")
+        if not i:
+            f.text("bar 40", left, y - 7, 60, 10, c.muted, MONO)
+        winner = c.blue if verdict == "PASS" else c.orange
+        for values, stroke in ((blocking, c.orange), (passing, c.blue)):
+            points = [(left + k * (right - left) / rounds, chart_y(value))
+                      for k, value in enumerate(values)]
+            node(root, "polyline", points=" ".join(f"{fmt(px)},{fmt(py)}" for px, py in points),
+                 fill="none", stroke=stroke, stroke_width=2.5 if stroke == winner else 2,
+                 stroke_linejoin="round")
+        final = (passing if verdict == "PASS" else blocking)[-1]
+        node(root, "circle", cx=right, cy=chart_y(final), r=5, fill=winner,
+             stroke=c.panel, stroke_width=2)
+        stamp = f"{verdict} · round {rounds}"
+        width = ceil(advance(stamp, 13, MONO, 700)) + 24
+        rect(root, x + 20, 178, width, 30, c.ground, rx=6, stroke=winner, stroke_width=1.5)
+        f.text(stamp, x + 20, 198, width, 13, c.ink, MONO, 700, "middle")
+    f.text(source, 0, 251, 900, 11, c.muted, MONO)
     return f
 
 
@@ -279,9 +338,9 @@ def scout(f, c):
 
 
 PROJECTS = {
-    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.0.0", "Python", "PyPI"),
+    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.5.0", "Python", "PyPI"),
              "Eight paired results, filled or hollow. OLD: 1 1 1 1 0 1 1 1. "
-             "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2.", arci),
+             "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2. Illustration.", arci),
     "actseal": ("Actseal", "How much risk does a fixed action policy accept?", ("v1.0.1", "Python"),
                 "Illustration of risk rising with coverage under an upper bound. "
                 "The blue point is below the risk limit.", actseal),
@@ -303,8 +362,7 @@ def card(project, c):
     rect(f.root, .5, .5, 429, 339, "none", rx=14, stroke=c.line)
     line(f.root, 1, 170, 429, 170, c.line)
     diagram(f, c)
-    if project != "arci":
-        f.text("illustration", 316, 161, 94, 10, c.muted, MONO, align="end")
+    f.text("illustration", 316, 161, 94, 10, c.muted, MONO, align="end")
     f.text(title, 20, 209, 390, 21, c.ink, weight=700)
     f.paragraph(question, 20, 241, 390, 15, 21, 285, c.muted)
     x = 20
@@ -318,6 +376,7 @@ def generate():
     for mode, colors in (("light", LIGHT), ("dark", DARK)):
         images[f"hero-{mode}.svg"] = hero(colors).serialize()
         images[f"proof-{mode}.svg"] = proof(colors).serialize()
+        images[f"bench-{mode}.svg"] = bench(colors).serialize()
         for key in PROJECTS:
             images[f"work-{key}-{mode}.svg"] = card(key, colors).serialize()
     return images

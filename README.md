@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" alt="Ajay Surya Senthilrajan, applied AI engineer in Bengaluru. I build tests that tell you whether a change made an AI agent worse. Beside the name, a real ARCI run: the evidence that the new version is worse rises round by round, crosses its bar of 40 at round 11, and ARCI answers BLOCK, exit 1." width="100%">
+  <img src="assets/hero-light.svg" alt="Ajay Surya Senthilrajan, applied AI engineer in Bengaluru. I build tests that tell you whether a change made an AI agent worse. Beside the name, a real ARCI run from a six-task plugin evaluation: the evidence that the new version is worse first crosses its bar of 40 at round 11, and ARCI answers BLOCK, exit 1." width="100%">
 </picture>
 
 I build AI systems that connect language models to data and tools, and the tests that tell you when a change made them worse. At work that means agentic retrieval; in the open it means **ARCI**, where every gating verdict comes with the rule it was judged by and the files to recount it.
@@ -11,8 +11,17 @@ I build AI systems that connect language models to data and tools, and the tests
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/proof-dark.svg">
-  <img src="assets/proof-light.svg" alt="ARCI 3.0.0 on PyPI with signed builds. Over 6,800 automated tests. 12 studies and runs, each registered before it ran. A wrong PASS and a wrong BLOCK each at most 1 in 40, under stated conditions. Inspect AI lists ARCI in its extensions." width="100%">
+  <img src="assets/proof-light.svg" alt="ARCI 3.5.0 on PyPI with build attestations. Over 7,000 automated tests. 19 studies and runs, each registered first. At the default setting, a wrong PASS and a wrong BLOCK each have a probability of at most 1 in 40 per registered campaign, proved under stated conditions. Inspect AI lists ARCI in its extensions." width="100%">
 </picture>
+
+## Checked on a public benchmark
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-dark.svg">
+  <img src="assets/bench-light.svg" alt="ARCI 3.0.0 on 12 selected banking tasks of the public AgentDojo benchmark, three comparisons with a fresh model server for every task run. Identical copy: PASS at round 9. Planted break: BLOCK at round 2. Real commit: PASS at round 6. Each panel shows the evidence for PASS and for BLOCK round by round against a bar of 40." width="100%">
+</picture>
+
+ARCI 3.0.0 compared runs of a local model, Gemma 4 12B, on 12 selected banking tasks from [AgentDojo](https://github.com/ethz-spylab/agentdojo), a public benchmark for AI agents. After a pilot, the rule was registered before the three scored campaigns. An identical copy passed at round 9 and a planted break was blocked at round 2. With a fresh model server for every task run, AgentDojo commit `462c88d` passed against its parent at round 6: under the study's assumptions, that supports a mean pass-rate loss below 10 percentage points on these tasks. An earlier comparison on a shared server was inconclusive after 30 rounds. The [study page](https://github.com/ajaysurya1221/agent-reliability-ci/blob/87db53f/plan/exec/v2/study/RESULT-adojo-2.md) has the limits.
 
 ## Selected work
 
@@ -22,7 +31,7 @@ I build AI systems that connect language models to data and tools, and the tests
       <a href="https://github.com/ajaysurya1221/agent-reliability-ci">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/work-arci-dark.svg">
-          <img src="assets/work-arci-light.svg" alt="ARCI: did a change make the agent worse? Old and new results paired round by round, leading to PASS, BLOCK or INCONCLUSIVE. Version 3.0.0, Python, on PyPI." width="100%">
+          <img src="assets/work-arci-light.svg" alt="ARCI: did a change make the agent worse? Old and new results paired round by round, leading to PASS, BLOCK or INCONCLUSIVE. Illustration of eight paired results. Version 3.5.0, Python, on PyPI." width="100%">
         </picture>
       </a>
     </td>
@@ -55,15 +64,7 @@ I build AI systems that connect language models to data and tools, and the tests
   </tr>
 </table>
 
-Try ARCI in 30 seconds, with no account and no API keys: `uvx --from agent-reliability-ci arci demo`
-
-## How I work
-
-**01 · Decide the rule before seeing the data.** ARCI's gating verdicts and every study are judged by a rule written down before either side was scored.
-
-**02 · Publish the misses.** When a study does not come out as hoped, the result goes on the record anyway, next to its registration.
-
-**03 · Make every number recountable.** Results ship with the files and the code to count them again.
+With uv installed, try ARCI's offline demo, with no account and no API key: `uvx --from agent-reliability-ci arci demo`
 
 ## Experience
 
@@ -75,10 +76,19 @@ Legal-document search, summarisation and extraction. Open-source language models
 
 `Python` · `FastAPI` · `AWS` · `PyTorch` · `Docker` · `MCP` · `sequential testing`
 
+## How I work
+
+**01 · Fix the rule first.** ARCI's gating rule is fixed before either evaluated arm runs. Each registered study records its question and how its result will be judged before the study starts.
+
+**02 · Publish the misses.** When a study does not come out as hoped, the result goes on the record anyway, next to its registration. Run 2, for example, ended INCONCLUSIVE after 5 rounds and is [in the index](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) like the rest.
+
+**03 · Make every number recountable.** Results ship with the files and the code to count them again.
+
 ## Writing
 
+- [ARCI 3.5.0: check-change as the regression gate](https://github.com/ajaysurya1221/agent-reliability-ci/releases/tag/v3.5.0) · release notes, 2 Dec 2026
 - [What teams need to test a harness change](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/research/2026-11-29-harness-change-needs.md) · research, 29 Nov 2026
-- [Twelve studies and runs, each registered before it ran](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · results, Nov 2026
+- [Nineteen registered studies and runs, and two exploratory ones](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · results, Nov to Dec 2026
 - [What neighbouring evaluation tools do, with dated links](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md) · notes, Nov 2026
 
 <sub>These projects give bounded tests and evidence; they do not establish production safety or customer adoption. I use AI coding assistants as pair-programmers. Also: [Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph), an acceptance-policy engine whose feature work has ended. Older recorded demonstrations: [showcase](showcase/README.md).</sub>
