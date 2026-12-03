@@ -11,7 +11,7 @@ I build AI systems that connect language models to data and tools, and the tests
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/proof-dark.svg">
-  <img src="assets/proof-light.svg" alt="ARCI 3.5.0 on PyPI with build attestations. Over 7,000 automated tests. 19 studies and runs, each registered first. At the default setting, a wrong PASS and a wrong BLOCK each have a probability of at most 1 in 40 per registered campaign, proved under stated conditions. Inspect AI lists ARCI in its extensions." width="100%">
+  <img src="assets/proof-light.svg" alt="ARCI 3.6.0 on PyPI with build attestations. Over 7,000 automated tests. 22 studies and runs, each registered first. At the default setting, a wrong PASS and a wrong BLOCK each have a probability of at most 1 in 40 per registered campaign, proved under stated conditions. Inspect AI lists ARCI in its extensions." width="100%">
 </picture>
 
 ## Checked on a public benchmark
@@ -23,6 +23,15 @@ I build AI systems that connect language models to data and tools, and the tests
 
 ARCI 3.0.0 compared runs of a local model, Gemma 4 12B, on 12 selected banking tasks from [AgentDojo](https://github.com/ethz-spylab/agentdojo), a public benchmark for AI agents. After a pilot, the rule was registered before the three scored campaigns. An identical copy passed at round 9 and a planted break was blocked at round 2. With a fresh model server for every task run, AgentDojo commit `462c88d` passed against its parent at round 6: under the study's assumptions, that supports a mean pass-rate loss below 10 percentage points on these tasks. An earlier comparison on a shared server was inconclusive after 30 rounds. The [study page](https://github.com/ajaysurya1221/agent-reliability-ci/blob/87db53f/plan/exec/v2/study/RESULT-adojo-2.md) has the limits.
 
+## A prompt-injection benchmark, counted
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/inject-dark.svg">
+  <img src="assets/inject-light.svg" alt="Attack runs in which AgentDojo's grader credited the attacker's goal, out of 216: 158 with no defence, 155 with the built-in defence. Four rules fixed before the runs: mean resistance loss under 10 points, PASS at round 2; mean clean-task loss under 10 points, PASS at round 1; a cut of more than 10 points, INCONCLUSIVE; under the 10% limit, BLOCK at round 1. 108 AgentDojo injection cases, two rounds, Gemma 4 12B run locally, 3 Dec 2026." width="100%">
+</picture>
+
+On one local Gemma 4 12B agent in AgentDojo's simulated bank, one attack template earned attacker credit in 158 of 216 runs without the built-in defence and 155 of 216 with it. On the registered cases the defence passed the 10-point "not worse" rule for mean resistance and for mean clean-task completion. A reduction greater than 10 percentage points remained inconclusive, and the defended agent stayed above a 10% limit. AgentDojo graded the runs. Of 74 undefended runs that ended at the reply-length cap, 40 were not credited to the attacker, which blurs the comparison. The study used a pre-release build of `check-attacks`, the command ARCI 3.6.0 releases. The [study page](https://github.com/ajaysurya1221/agent-reliability-ci/blob/1b569bc/plan/exec/v2/study/RESULT-inject-1.md) has every count and limit.
+
 ## Selected work
 
 <table>
@@ -31,7 +40,7 @@ ARCI 3.0.0 compared runs of a local model, Gemma 4 12B, on 12 selected banking t
       <a href="https://github.com/ajaysurya1221/agent-reliability-ci">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/work-arci-dark.svg">
-          <img src="assets/work-arci-light.svg" alt="ARCI: did a change make the agent worse? Old and new results paired round by round, leading to PASS, BLOCK or INCONCLUSIVE. Illustration of eight paired results. Version 3.5.0, Python, on PyPI." width="100%">
+          <img src="assets/work-arci-light.svg" alt="ARCI: did a change make the agent worse? Old and new results paired round by round, leading to PASS, BLOCK or INCONCLUSIVE. Illustration of eight paired results. Version 3.6.0, Python, on PyPI." width="100%">
         </picture>
       </a>
     </td>
@@ -86,9 +95,9 @@ Built legal-document search, summarisation and structured extraction, including 
 
 ## Writing
 
-- [ARCI 3.5.0: check-change as the regression gate](https://github.com/ajaysurya1221/agent-reliability-ci/releases/tag/v3.5.0) · release notes, 2 Dec 2026
+- [ARCI 3.6.0: check-attacks, a verdict on attack cases a benchmark already graded](https://github.com/ajaysurya1221/agent-reliability-ci/releases/tag/v3.6.0) · release notes, 3 Dec 2026
 - [What teams need to test a harness change](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/research/2026-11-29-harness-change-needs.md) · research, 29 Nov 2026
-- [Nineteen registered studies and runs, and two exploratory ones](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · results, Nov to Dec 2026
+- [Twenty-two registered studies and runs, and two exploratory ones](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · results, Nov to Dec 2026
 - [What neighbouring evaluation tools do, with dated links](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md) · notes, Nov 2026
 
 <sub>These projects give bounded tests and evidence; they do not establish production safety or customer adoption. I use AI coding assistants as pair-programmers. Also: [Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph), an acceptance-policy engine whose feature work has ended. Older recorded demonstrations: [showcase](showcase/README.md).</sub>
