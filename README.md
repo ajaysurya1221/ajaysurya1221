@@ -11,8 +11,12 @@ I build AI systems that connect language models to data and tools, and the tests
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/proof-dark.svg">
-  <img src="assets/proof-light.svg" alt="ARCI 3.6.0 on PyPI with build attestations. Over 7,000 automated tests. 22 studies and runs, each registered first. At the default setting, a wrong PASS and a wrong BLOCK each have a probability of at most 1 in 40 per registered campaign, proved under stated conditions. Inspect AI lists ARCI in its extensions." width="100%">
+  <img src="assets/proof-light.svg" alt="ARCI 3.8.0 on PyPI with build attestations. Over 8,000 automated tests. 24 studies and runs, each registered first. At the default setting, a wrong PASS and a wrong BLOCK each have a probability of at most 1 in 40 per registered campaign, proved under stated conditions. 0 of 400 wrong calls on an unchanged agent, on live hosted models." width="100%">
 </picture>
+
+## Tested on live hosted models
+
+The newest study ran fresh reruns of four hosted models from two providers, on 96 agent tasks and 500 tool-calling tasks, with the plan registered before the data was read. On an unchanged agent, ARCI's interval rule made 0 wrong calls in 400 five-round campaigns at each size. At 500 tasks it blocked a planted 5-point loss in 392 of 400. At 96 tasks it blocked that loss only about 1 time in 5, so small test sets stay its weak spot. The [result page](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) has every count and limit.
 
 ## Checked on a public benchmark
 
@@ -40,7 +44,7 @@ On one local Gemma 4 12B agent in AgentDojo's simulated bank, one attack templat
       <a href="https://github.com/ajaysurya1221/agent-reliability-ci">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/work-arci-dark.svg">
-          <img src="assets/work-arci-light.svg" alt="ARCI: did a change make the agent worse? Old and new results paired round by round, leading to PASS, BLOCK or INCONCLUSIVE. Illustration of eight paired results. Version 3.6.0, Python, on PyPI." width="100%">
+          <img src="assets/work-arci-light.svg" alt="ARCI: did a change make the agent worse? Old and new results paired round by round, leading to PASS, BLOCK or INCONCLUSIVE. Illustration of eight paired results. Version 3.8.0, Python, on PyPI." width="100%">
         </picture>
       </a>
     </td>
@@ -58,7 +62,7 @@ On one local Gemma 4 12B agent in AgentDojo's simulated bank, one attack templat
       <a href="https://github.com/ajaysurya1221/dorian">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/work-dorian-dark.svg">
-          <img src="assets/work-dorian-light.svg" alt="Dorian: does this claim about the code still hold? Illustration: a claim passes its check and earns a warrant; after the code changes, a warrant is revoked. Python, no model calls to verify." width="100%">
+          <img src="assets/work-dorian-light.svg" alt="Dorian: does this claim about the code still hold? Illustration: a claim passes its check and earns a warrant; after the code changes, a warrant is revoked. Version 1.4.1, Python, no model calls to verify." width="100%">
         </picture>
       </a>
     </td>
@@ -66,7 +70,7 @@ On one local Gemma 4 12B agent in AgentDojo's simulated bank, one attack templat
       <a href="https://github.com/ajaysurya1221/frontier-scout">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/work-scout-dark.svg">
-          <img src="assets/work-scout-light.svg" alt="Frontier Scout: did the agent's pull request stay in scope? Illustration: two files in scope, one workflow file out of scope, and an approval reported as UNVERIFIED. Python, research preview." width="100%">
+          <img src="assets/work-scout-light.svg" alt="Frontier Scout: did the agent's pull request stay in scope? Illustration: two files in scope, one workflow file out of scope, and an approval reported as UNVERIFIED. Version 2.2.0, Python, research preview." width="100%">
         </picture>
       </a>
     </td>
@@ -95,9 +99,10 @@ Built legal-document search, summarisation and structured extraction, including 
 
 ## Writing
 
-- [ARCI 3.6.0: check-attacks, a verdict on attack cases a benchmark already graded](https://github.com/ajaysurya1221/agent-reliability-ci/releases/tag/v3.6.0) · release notes, 3 Dec 2026
+- [ARCI 3.8.0: an interval for the loss, a planner, and Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/releases/tag/v3.8.0) · release notes, 11 Dec 2026
+- [Fresh reruns of four hosted models: what held and what did not](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) · study result, 11 Dec 2026
 - [What teams need to test a harness change](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/research/2026-11-29-harness-change-needs.md) · research, 29 Nov 2026
-- [Twenty-two registered studies and runs, and two exploratory ones](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · results, Nov to Dec 2026
+- [Twenty-four registered studies and runs, and two exploratory ones](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · results, Nov to Dec 2026
 - [What neighbouring evaluation tools do, with dated links](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md) · notes, Nov 2026
 
 <sub>These projects give bounded tests and evidence; they do not establish production safety or customer adoption. I use AI coding assistants as pair-programmers. Also: [Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph), an acceptance-policy engine whose feature work has ended. Older recorded demonstrations: [showcase](showcase/README.md).</sub>

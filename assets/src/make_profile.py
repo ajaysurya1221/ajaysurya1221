@@ -182,11 +182,11 @@ def hero(theme):
 
 
 PROOF = (
-    ("v3.6.0", "ARCI on PyPI, with attestations"),
-    ("7,000+", "automated tests"),
-    ("22", "studies and runs, each registered first"),
+    ("v3.8.0", "ARCI on PyPI, with attestations"),
+    ("8,000+", "automated tests"),
+    ("24", "studies and runs, each registered first"),
     ("≤ 1 in 40", "limit, proved under stated conditions, on a wrong PASS and on a wrong BLOCK"),
-    ("Inspect AI", "lists ARCI in its extensions"),
+    ("0 of 400", "wrong calls on an unchanged agent, live hosted models"),
 )
 
 
@@ -379,16 +379,16 @@ def scout(f, c):
 
 
 PROJECTS = {
-    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.6.0", "Python", "PyPI"),
+    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.8.0", "Python", "PyPI"),
              "Eight paired results, filled or hollow. OLD: 1 1 1 1 0 1 1 1. "
              "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2. Illustration.", arci),
     "actseal": ("Actseal", "How much risk does a fixed action policy accept?", ("v1.0.1", "Python"),
                 "Illustration of risk rising with coverage under an upper bound. "
                 "The blue point is below the risk limit.", actseal),
-    "dorian": ("Dorian", "Does this claim about the code still hold?", ("Python", "no model calls to verify"),
+    "dorian": ("Dorian", "Does this claim about the code still hold?", ("v1.4.1", "Python", "no model calls to verify"),
                "First row: claim → check → warrant ✓. Second row: claim → code changed → warrant "
                "(struck through). Illustration.", dorian),
-    "scout": ("Frontier Scout", "Did the agent's pull request stay in scope?", ("Python", "research preview"),
+    "scout": ("Frontier Scout", "Did the agent's pull request stay in scope?", ("v2.2.0", "Python", "research preview"),
               "src/agent/retry.py: in scope. tests/test_retry.py: in scope. .github/workflows/ci.yml: "
               "out of scope. approval: UNVERIFIED. Illustration.", scout),
 }
