@@ -182,11 +182,11 @@ def hero(theme):
 
 
 PROOF = (
-    ("v3.8.0", "ARCI on PyPI, with attestations"),
+    ("v3.8.1", "ARCI on PyPI, with attestations"),
     ("8,000+", "automated tests"),
-    ("24", "studies and runs, each registered first"),
+    ("25", "studies and runs, each registered first"),
     ("≤ 1 in 40", "limit, proved under stated conditions, on a wrong PASS and on a wrong BLOCK"),
-    ("0 of 400", "wrong calls on an unchanged agent, live hosted models"),
+    ("0 of 400", "wrong calls on an unchanged agent, live hosted models, opt-in rule"),
 )
 
 
@@ -379,7 +379,7 @@ def scout(f, c):
 
 
 PROJECTS = {
-    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.8.0", "Python", "PyPI"),
+    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.8.1", "Python", "PyPI"),
              "Eight paired results, filled or hollow. OLD: 1 1 1 1 0 1 1 1. "
              "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2. Illustration.", arci),
     "actseal": ("Actseal", "How much risk does a fixed action policy accept?", ("v1.0.1", "Python"),
