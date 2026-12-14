@@ -1,6 +1,10 @@
 # Engineering evidence · Ajay Surya Senthilrajan
 
-[Evidence sheet](EVIDENCE.md) · [Printable one-page PDF](Ajay_Surya_Engineering_Evidence.pdf) · [Career profile](../README.md)
+[Agentic AI & LLM engineering](EVIDENCE.md) · [One-page PDF, 14 Dec 2026](Ajay_Surya_Engineering_Evidence.pdf) · [Career profile](../README.md)
+
+The updated sheet covers my work with LangGraph and Mistral 7B. You can also inspect the [Qwen agent](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py), [compare the two prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) and [read the results of the timeout experiment](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md).
+
+## Recorded demos from November 2026
 
 Two short local fixture recordings show how I make a decision inspectable: declare the rule, run the case, retain evidence and replay the result. Captured **2 November 2026**. Each silent video is **70 seconds**.
 
@@ -8,7 +12,7 @@ Two short local fixture recordings show how I make a decision inspectable: decla
 
 [![ARCI fixture recording — animated preview](arci-preview.gif)](arci-demo.mp4)
 
-**[Open the ARCI video](arci-demo.mp4)** · [Project and runnable demo](https://github.com/ajaysurya1221/agent-reliability-ci#try-the-offline-demo)
+**[Open the ARCI video](arci-demo.mp4)** · [Project and runnable demo](https://github.com/ajaysurya1221/agent-reliability-ci#try-it-in-one-minute)
 
 The authored retry fixture compares 192/200 baseline successes with 132/200 candidate successes: the gate returns **BLOCK**. A separately frozen comparison has 192/200 successes in each arm and returns **PASS**. The trace is compared, the injected fault set is reduced and the recorded failure is replayed. **REPRODUCED means the failure matched; it does not mean the agent succeeded.** The outer demo exits 0 when its expected assertions hold.
 
@@ -45,4 +49,4 @@ The inline GIF previews retain the full 70-second edited runtime at 4 frames per
 
 The local runtimes used wheels built from those source commits, rather than a fresh public-PyPI download. The installed-wheel SHA-256 values are `3bd3e7edebf578deaf9b00f06d964ae3165ab6015b18dc7fb0463845b294004a` (ARCI) and `37040fca09911b7c21f570be91addad54f67ee306b7d5814853a6e140d50fa46` (Actseal). The later Actseal Setuptools maintenance change is outside the recorded runtime.
 
-The [capture manifest](MANIFEST.json) records the 2 November 2026 asset hashes, including the evidence-sheet version captured that day. EVIDENCE.md is the current narrative and has subsequent revisions; its current bytes are not covered by that historical manifest. Full video decoding, recorded exit statuses and displayed-source-line checks passed locally. These finite fixtures do not establish production safety, customer adoption or a production benchmark. No live model calls were used in the recordings. Employer code and private evidence are excluded.
+The [capture manifest](MANIFEST.json) records the 2 November 2026 asset hashes, including the [original November PDF](https://github.com/ajaysurya1221/ajaysurya1221/blob/5de692080dab0531fc2ad4c28913246381faed61/showcase/Ajay_Surya_Engineering_Evidence.pdf). The December PDF and [current evidence sheet](EVIDENCE.md) are separate from that historical capture. Full video decoding, recorded exit statuses and displayed-source-line checks passed locally. These finite fixtures do not establish production safety, customer adoption or a production benchmark. No live model calls were used in the recordings. Employer code and private evidence are excluded.

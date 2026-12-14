@@ -1,33 +1,54 @@
 # Ajay Surya Senthilrajan
 
-**Applied AI. Agentic systems. Evaluation.**
+**Agentic AI & LLM engineering** · Bengaluru · ML since 2020 · GenAI since 2023
 
-Senior individual contributor opportunities across applied AI, machine learning and AI systems engineering. Bengaluru first, Chennai second. Available immediately.
+[One-page PDF](Ajay_Surya_Engineering_Evidence.pdf) · [GitHub](https://github.com/ajaysurya1221) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com)
 
-## Two public projects to inspect first
+## A regulatory assistant that uses documents, a graph and SQL
 
-### [ARCI — regression experiments for agents](https://github.com/ajaysurya1221/agent-reliability-ci)
+**Redica Systems · Data Engineer II (MLE)**
 
-Compares baseline and candidate behavior under declared tasks and faults. Connects statistical gating, tool-failure experiments and offline replay. Inspect the documented fixture demo, experiment and reproduced failure. A result is scoped to that experiment, not absolute reliability.
+I helped build a LangGraph assistant for regulatory questions. A follow-up like “Which of those sites had earlier findings?” depends on the sites mentioned in the previous answer. I worked on keeping that context in Python and FastAPI and on making retrieval available through Model Context Protocol (MCP) tools.
 
-### [Actseal — evaluate a fixed action policy](https://github.com/ajaysurya1221/actseal)
+| What the question needs | How the assistant retrieves it |
+| --- | --- |
+| The wording of a finding | Search regulatory documents for relevant passages |
+| Connections between entities | Query the Neo4j graph with Cypher |
+| Facts in structured records | Translate the question into SQL |
 
-Evaluates accepted-action risk and coverage on labelled cases, computes statistical bounds and records evidence for provider-free replay. Inspect the bad/fixed fixture comparison. Replay checks consistency, not response authenticity or label truth.
+I also owned OCR engineering on AWS. I selected the model and sized the instances, served PaddleOCR-VL-1.6 with vLLM and processed documents on CPUs. To keep large files within memory limits, I batched pages, saved intermediate results to disk and limited concurrent work. Page checks, retries and review flags helped catch unreliable output.
 
-## Agentic platform contributions at Redica Systems
+## Mistral 7B for legal search and question answering
 
-At Redica Systems, I contributed to the agentic AI platform by integrating GraphRAG and text-to-SQL into retrieval workflows, exposing retrieval through MCP tools, and implementing memory to retain context across interactions.
+**Zolvit (formerly Vakilsearch) · Software Engineer, ML**
 
-I also owned OCR engineering from EC2 and model selection through resource optimization, including page chunking, disk-backed intermediates and concurrency controls, with quality checks and review signals for unreliable output.
+I adapted Mistral 7B through continued pre-training and fine-tuning. For legal search, I combined keyword matches with Sentence-Transformers embeddings to find cases even when the wording differed. A cross-encoder reranked the candidates against the query.
 
-Formal role: **Data Engineer II (MLE), July 2024-present**. Employer implementation and customer material remain private.
+## An open-source agent you can inspect
 
-## Supporting evidence
+**What happens when a tool times out and the prompt forbids retries?**
 
-[Dorian](https://github.com/ajaysurya1221/dorian): explicit code claims and revalidation. [Frontier Scout](https://github.com/ajaysurya1221/frontier-scout): declared pull-request scope checks, with research-preview limits. [Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph): supplied-evidence acceptance decisions; standalone feature development has ended.
+I built a local Qwen 3.5 4B agent with Ollama. It uses MCP tools to check an existing reservation, reserve stock if necessary and confirm the order. The agent adds each tool result to the conversation before the model chooses the next step. A step limit bounds the loop.
 
-[Recorded project demonstrations](README.md) retain their original runtime versions and limits. The [2 November printable evidence sheet](Ajay_Surya_Engineering_Evidence.pdf) is a historical edition; this page is the current narrative.
+I used [ARCI](https://github.com/ajaysurya1221/agent-reliability-ci), my open-source agent evaluation tool, to simulate a timeout on the first reserve call. I changed one sentence in the prompt. The [scoring function](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/src/arci/demo/world.py) checks the final state of the simulated inventory system. A pass requires exactly one confirmation with the right order ID, item and quantity.
 
-[GitHub portfolio](https://github.com/ajaysurya1221) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+| Prompt instruction | Correctly confirmed orders | Success rate |
+| --- | ---: | ---: |
+| Allow up to three retries | 376 / 400 | 94% |
+| Never repeat a tool call | 308 / 400 | 77% |
 
-Revised 12 November 2026. Fixture demonstrations are bounded evidence, not production certification.
+The observed drop was **17 percentage points** on this one task. The original verdict was **INCONCLUSIVE**. The test put the drop between 9.21 and 24.45 percentage points, which includes the 10-point threshold I set before testing.
+
+The traces also caught a bug in the test setup. In an early run the tool definitions omitted their parameters, so the model called tools with empty arguments. I fixed the tool definitions and kept that run in the experiment notes.
+
+[Agent code](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py) · [Both prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) · [Experiment setup](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/experiment.py) · [Run report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/ollama-run4-n400.md) · [Notes on all four runs](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md)
+
+## More engineering work
+
+- [ARCI](https://github.com/ajaysurya1221/agent-reliability-ci) compares two agent versions on the same tasks and saves traces for offline replay. [See the registered studies and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
+- [Actseal](https://github.com/ajaysurya1221/actseal) measures how often a policy accepts actions and how often those actions disagree with labels.
+- [Dorian](https://github.com/ajaysurya1221/dorian) rechecks claims about code after changes. [Frontier Scout](https://github.com/ajaysurya1221/frontier-scout) checks pull requests against their declared scope. [Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph) evaluates supplied evidence against an acceptance policy.
+
+[Recorded ARCI and Actseal demos](README.md) use separate simulated examples. Employer code and customer data stay private.
+
+Updated 14 December 2026.

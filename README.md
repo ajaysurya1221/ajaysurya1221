@@ -3,11 +3,13 @@
   <img src="assets/hero-light.svg" alt="Ajay Surya Senthilrajan, applied AI engineer in Bengaluru. I build tests that tell you whether a change made an AI agent worse. Beside the name, a real ARCI run from a six-task plugin evaluation: the evidence that the new version is worse first crosses its bar of 40 at round 11, and ARCI answers BLOCK, exit 1." width="100%">
 </picture>
 
-I build AI systems that connect language models to data and tools, and the tests that tell you when a change made them worse. At work that means agentic retrieval; in the open it means **ARCI**, where every gating verdict comes with the rule it was judged by and the files to recount it.
+I build **AI agents and LLM applications**. At Redica Systems, I worked on a LangGraph assistant that answered regulatory questions across documents, a knowledge graph and SQL databases. At Vakilsearch, I fine-tuned Mistral 7B for legal search and Q&A.
 
-**Open to senior individual contributor roles in Bengaluru across applied AI, generative AI and machine learning.** Available immediately.
+**Open to senior individual contributor roles in agentic AI, LLM engineering and applied ML in Bengaluru.** Available immediately.
 
-**[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [Engineering evidence (PDF, 2 Nov 2026)](showcase/Ajay_Surya_Engineering_Evidence.pdf)**
+**[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [Agentic AI & LLMs (one-page PDF, 14 Dec 2026)](showcase/Ajay_Surya_Engineering_Evidence.pdf)**
+
+**Explore the code.** I built a [Qwen agent that calls MCP tools](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py) and [ARCI](https://github.com/ajaysurya1221/agent-reliability-ci) to test how agents behave when a prompt, model or tool changes. [See what happened when I changed one sentence about retries](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/proof-dark.svg">
@@ -16,7 +18,7 @@ I build AI systems that connect language models to data and tools, and the tests
 
 ## Tested on live hosted models
 
-The newest study ran fresh reruns of four hosted models from two providers, on 96 agent tasks and 500 tool-calling tasks, with the plan registered before the data was read. On an unchanged agent, ARCI's interval rule made 0 wrong calls in 400 five-round campaigns at each size. At 500 tasks it blocked a planted 5-point loss in 392 of 400. At 96 tasks it blocked that loss only about 1 time in 5, so small test sets stay its weak spot. These counts use two of the four models, and the campaigns reuse the same 32 rounds, so a clean count shows less than it seems. The [result page](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) has every count and limit.
+The 11 December study ran fresh tests of four hosted models from two providers, on 96 agent tasks and 500 tool-calling tasks, with the plan registered before the data was read. On an unchanged agent, ARCI's interval rule made 0 wrong calls in 400 five-round campaigns at each size. At 500 tasks it blocked a planted 5-point loss in 392 of 400. At 96 tasks it blocked that loss only about 1 time in 5, so small test sets stay its weak spot. These counts use two of the four models, and the campaigns reuse the same 32 rounds, so a clean count shows less than it seems. The [result page](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) has every count and limit.
 
 ## Checked on a public benchmark
 
@@ -81,13 +83,13 @@ With uv installed, try ARCI's offline example, with no account and no API key: `
 
 ## Experience
 
-**Redica Systems** · Data Engineer II (MLE) · July 2024 to present<br>
-Contributed to regulatory-document Q&A using LangGraph orchestration, document retrieval, Neo4j graph queries, text-to-SQL and MCP tools, and worked on conversational context handling in Python/FastAPI services. Owned OCR engineering from server/model selection through resource optimisation, retries and quality checks. Employer implementation and customer material remain private.
+**Redica Systems** · Data Engineer II (MLE)<br>
+Worked on a LangGraph assistant for regulatory Q&A. I contributed MCP retrieval tools for document search, Neo4j queries and text-to-SQL, and handled conversation context in Python and FastAPI. I owned OCR engineering on AWS, serving PaddleOCR-VL-1.6 with vLLM and processing documents on CPUs.
 
 **Zolvit (formerly Vakilsearch)** · Software Engineer, ML<br>
-Built legal-document search, summarisation and structured extraction, including hybrid semantic and keyword retrieval and Indian address segmentation.
+Adapted Mistral 7B for legal search and question answering through continued pre-training and fine-tuning. I combined keyword and semantic search with cross-encoder reranking and built tools for summarisation, structured extraction and Indian address segmentation.
 
-`Python` · `FastAPI` · `AWS` · `PyTorch` · `Docker` · `MCP` · `sequential testing`
+`LangGraph` · `MCP` · `RAG` · `LLM evaluation` · `Python` · `FastAPI` · `AWS` · `PyTorch` · `Docker` · `sequential testing`
 
 ## How I work
 
