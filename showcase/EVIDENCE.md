@@ -59,4 +59,4 @@ I built [ARCI Compare](https://arcievals.com/) to inspect two saved runs by task
 
 [Recorded ARCI and Actseal demos](README.md) use separate simulated examples. Employer code and customer data stay private.
 
-Updated 19 December 2026. The one-page PDF is the 14 December edition.
+Updated 19 December 2026.
