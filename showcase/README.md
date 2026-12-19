@@ -4,6 +4,8 @@
 
 The updated sheet covers my work with LangGraph and Mistral 7B. You can also inspect the [Qwen agent](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py), [compare the two prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) and [read the results of the timeout experiment](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md).
 
+[Open the live ARCI comparison](https://arcievals.com/) to inspect the 24 tasks where two public Terminal-Bench runs differed. The [case study and task-level data](https://arcievals.com/case-studies/terminal-bench/) are separate from the recorded fixtures below.
+
 ## Recorded demos from November 2026
 
 Two short local fixture recordings show how I make a decision inspectable: declare the rule, run the case, retain evidence and replay the result. Captured **2 November 2026**. Each silent video is **70 seconds**.

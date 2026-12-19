@@ -43,6 +43,14 @@ The traces also caught a bug in the test setup. In an early run the tool definit
 
 [Agent code](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py) · [Both prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) · [Experiment setup](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/experiment.py) · [Run report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/ollama-run4-n400.md) · [Notes on all four runs](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md)
 
+## A comparison you can reproduce in a browser
+
+I built [ARCI Compare](https://arcievals.com/) to inspect two saved runs by task without uploading them. The demo uses two public ForgeCode submissions on Terminal-Bench 2.0. Both passed 364 of 445 trials. Relative to Claude Opus 4.6, GPT-5.4 scored lower on 13 tasks, higher on 11 and the same on 65.
+
+[Download all 89 scores](https://arcievals.com/case-studies/terminal-bench/task-scores.csv) and sort by the difference in passes. The Windows installation task fell from 3/5 to 0/5 while a chess puzzle rose from 0/5 to 5/5. The submissions show where to look. To test what caused a change, I would fix the tasks and tolerance first and collect fresh paired trials.
+
+[Case study](https://arcievals.com/case-studies/terminal-bench/) · [Public inputs and replay instructions](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.10.0/examples/terminal_bench) · [Regression testing guide](https://arcievals.com/guides/ai-agent-regression-testing/)
+
 ## More engineering work
 
 - [ARCI](https://github.com/ajaysurya1221/agent-reliability-ci) compares two agent versions on the same tasks and saves traces for offline replay. [See the registered studies and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
@@ -51,4 +59,4 @@ The traces also caught a bug in the test setup. In an early run the tool definit
 
 [Recorded ARCI and Actseal demos](README.md) use separate simulated examples. Employer code and customer data stay private.
 
-Updated 14 December 2026.
+Updated 19 December 2026. The one-page PDF is the 14 December edition.
