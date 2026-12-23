@@ -9,6 +9,8 @@ I built retrieval tools for regulatory search at Redica Systems and adapted Mist
 
 ## Where did 37 more resolved issues come from?
 
+**[Read my OpenHands analysis](https://arcievals.com/case-studies/evaluation-coverage/)** · [Check the count here on GitHub](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from)
+
 OpenHands resolved **371 out of 500 issues in April and 408 in June** on SWE-bench Verified. I matched the two public runs by issue ID and checked which issues had a submission.
 
 - **452 issues had submissions in both runs.** Each run resolved 371. The June run resolved 18 that April didn’t, and vice versa.
@@ -16,7 +18,13 @@ OpenHands resolved **371 out of 500 issues in April and 408 in June** on SWE-ben
 
 The dates and agent versions differed. These reports show where the score changed. They can’t tell us how the April agent would have done on the missing submissions.
 
-[Explore ARCI](https://arcievals.com/) · [Check my count](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from) · [April report](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) · [June report](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json)
+[April report](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) · [June report](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json) · [Explore ARCI](https://arcievals.com/)
+
+## Evaluation work in other projects
+
+- **Pydantic AI** · I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. The [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
+- **τ²-Bench** · I [tested a weaker scoring rule](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074) that let an agent pass after buying too much data. The author [reproduced the result and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107) to the open pull request.
+- **Microsoft Waza** · I [proposed release-policy tests](https://github.com/microsoft/waza/pull/1577) that distinguish an exact tie at the allowed loss from a result just outside it. The pull request is open.
 
 ## What I built at work
 
