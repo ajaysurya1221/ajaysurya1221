@@ -2,7 +2,26 @@
 
 **Agentic AI & LLM engineering** · Bengaluru · ML since 2020 · GenAI since 2023
 
-[One-page PDF](Ajay_Surya_Engineering_Evidence.pdf) · [GitHub](https://github.com/ajaysurya1221) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com)
+[Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [One-page PDF](Ajay_Surya_Engineering_Evidence.pdf) · [GitHub](https://github.com/ajaysurya1221)
+
+## Where did 37 more resolved issues come from?
+
+I compared two OpenHands runs on the same 500 SWE-bench Verified issues, both using Claude Opus 4.7. The [April run](https://github.com/OpenHands/openhands-index-results/pull/900) used agent version 1.17.0. The [June run](https://github.com/OpenHands/openhands-index-results/pull/1164) used 1.24.0. The total resolved rose from 371 to 408.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/proof-dark.svg">
+  <img src="../assets/proof-light.svg" alt="Of 452 issues with submissions in both runs, 353 were resolved both times, 18 only in April, 18 only in June and 63 neither time. June resolved 37 of the 48 issues with no April submission." width="100%">
+</picture>
+
+**Check the count.** Download the [April JSON](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) and the [June JSON](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json). Match issue IDs, ignoring row order.
+
+1. Intersect the two `submitted_ids` lists. This leaves 452 issues. Count how many appear in each run’s `resolved_ids`. Both counts are 371, even though the sets of resolved issues differ.
+2. For example, `django__django-11265` was resolved only in April, while `django__django-10097` was resolved only in June. Both had submissions in both runs.
+3. Take the 48 IDs in June’s `submitted_ids` that are absent from April’s. Of these, 37 appear in June’s `resolved_ids`, including `django__django-7530`.
+
+Submission and completion are different fields. A submitted patch can be empty. We can’t infer how the agent would have performed on a missing submission. Both the date and the agent version changed, so this comparison cannot isolate a cause.
+
+I built [ARCI Compare](https://arcievals.com/) to inspect saved results locally in a browser. To test a change prospectively, I’d choose the tasks, grading rules and loss limit before collecting [fresh paired runs](https://arcievals.com/guides/ai-agent-regression-testing/).
 
 ## A regulatory assistant that uses documents, a graph and SQL
 
@@ -43,14 +62,6 @@ The traces also caught a bug in the test setup. In an early run the tool definit
 
 [Agent code](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py) · [Both prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) · [Experiment setup](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/experiment.py) · [Run report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/ollama-run4-n400.md) · [Notes on all four runs](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md)
 
-## A comparison you can reproduce in a browser
-
-I built [ARCI Compare](https://arcievals.com/) to inspect two saved runs by task without uploading them. The demo uses two public ForgeCode submissions on Terminal-Bench 2.0. Both passed 364 of 445 trials. Relative to Claude Opus 4.6, GPT-5.4 scored lower on 13 tasks, higher on 11 and the same on 65.
-
-[Download all 89 scores](https://arcievals.com/case-studies/terminal-bench/task-scores.csv) and sort by the difference in passes. The Windows installation task fell from 3/5 to 0/5 while a chess puzzle rose from 0/5 to 5/5. The submissions show where to look. To test what caused a change, I would fix the tasks and tolerance first and collect fresh paired trials.
-
-[Case study](https://arcievals.com/case-studies/terminal-bench/) · [Public inputs and replay instructions](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.10.0/examples/terminal_bench) · [Regression testing guide](https://arcievals.com/guides/ai-agent-regression-testing/)
-
 ## More engineering work
 
 - [ARCI](https://github.com/ajaysurya1221/agent-reliability-ci) compares two agent versions on the same tasks and saves traces for offline replay. [See the registered studies and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
@@ -59,4 +70,4 @@ I built [ARCI Compare](https://arcievals.com/) to inspect two saved runs by task
 
 [Recorded ARCI and Actseal demos](README.md) use separate simulated examples. Employer code and customer data stay private.
 
-Updated 19 December 2026.
+Updated 23 December 2026.

@@ -1,0 +1,53 @@
+name: Portfolio
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check profile artwork, links and evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rebuild all SVGs in memory and compare with the tracked files
+        run: python3 -I -B assets/src/make_profile.py --check
+      - name: Check the reviewed one-page PDF
+        # Update this digest after reviewing a replacement PDF and its links.
+        run: |
+          echo 'db26a62eeeb80c09d3843fea57c68a1cab99d46f6ae08684f9bb6fdd9b9875a7  showcase/Ajay_Surya_Engineering_Evidence.pdf' | sha256sum -c -
+      - name: Check local Markdown links, fragments and images
+        run: |
+          python3 -I -B - <<'PY'
+          from pathlib import Path
+          import re
+          from urllib.parse import unquote, urlsplit
+
+          root = Path.cwd()
+          count = 0
+          for doc in ("README.md", "showcase/README.md", "showcase/EVIDENCE.md"):
+              source = root / doc
+              body = source.read_text(encoding="utf-8")
+              links = re.findall(r'\]\(([^)]+)\)', body)
+              links += re.findall(r'\b(?:src|srcset|href)="([^"]+)"', body)
+              for link in links:
+                  url = urlsplit(link)
+                  if url.scheme or url.netloc:
+                      continue
+                  path = (source.parent / unquote(url.path)).resolve() if url.path else source
+                  if not path.is_relative_to(root) or not path.is_file():
+                      raise SystemExit(f"{doc} has a broken link to {link}")
+                  if url.fragment and path.suffix == ".md":
+                      headings = re.findall(r"^#+ +(.+)$", path.read_text(encoding="utf-8"), re.M)
+                      anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                      if unquote(url.fragment) not in anchors:
+                          raise SystemExit(f"{doc} has a broken fragment in {link}")
+                  count += 1
+          print(f"Checked {count} local links and images.")
+          PY
