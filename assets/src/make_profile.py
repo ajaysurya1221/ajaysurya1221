@@ -1,454 +1,285 @@
-"""Build the light and dark inline-safe images used by the profile README."""
+"""Draw the pictures used by the profile README and by showcase/EVIDENCE.md.
+
+Lettering is Libre Franklin (SIL Open Font License, see letters-LICENSE.txt), kept as
+outlines in letters.json, 1000 units per em. Every machine shows the same letters and
+no font is fetched.
+"""
 
 import argparse
-from dataclasses import dataclass
-from math import ceil, log10
+import json
 from pathlib import Path
+import re
 import sys
 import xml.etree.ElementTree as ET
 
-
-ASSETS = Path(__file__).resolve().parents[1]
-SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
+SRC = Path(__file__).resolve().parent
+ASSETS = SRC.parent
+LETTERS = json.loads((SRC / "letters.json").read_text(encoding="utf-8"))
 SVG_NS = "http://www.w3.org/2000/svg"
 
+# The colours of arcievals.com. Red is only for what failed or stopped.
+SKY, INK, HOT, WHITE = "#BFE3FF", "#1B1DA8", "#E8360A", "#FFFFFF"
+HOT_ON_DARK = "#FF5326"
+DIM = "#6471DE"
+W = 830
 
-@dataclass(frozen=True)
-class Palette:
-    ground: str
-    panel: str
-    ink: str
-    muted: str
-    line: str
-    blue: str
-    orange: str
-    orange_text: str
+# ARCI, one real test: round 1 of the order-desk study. 24 tasks, each under 4 conditions,
+# 1 = passed. Task i is of kind i % 3: refund an order, refund and add a note, check stock
+# and add a note. The bigger model passed all 96.
+# https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md
+SMALLER = ("1011 1111 0000 1111 1111 0000 1011 1111 1000 1111 1111 0101 "
+           "1111 1111 0010 1111 1111 1010 1111 1111 0001 1111 1111 0001").split()
+BIGGER = ["1111"] * 24
+assert "".join(SMALLER).count("1") == 70
+assert [sum(row.count("0") for row in SMALLER[kind::3]) for kind in range(3)] == [2, 0, 24]
 
-
-LIGHT = Palette("#FFFFFF", "#F6F8FA", "#1F2328", "#59636E", "#D1D9E0",
-                "#1F6FEB", "#E8590C", "#BC4C00")
-DARK = Palette("#0D1117", "#151B23", "#F0F6FC", "#9198A1", "#3D444D",
-               "#4493F8", "#E0702A", "#F0883E")
-
-# Per-character upper estimates in em for regular and bold system sans.
-# Unlisted glyphs fail closed until their advances have been considered.
-SANS_ADVANCE = {400: {}, 700: {}}
-for chars, regular, bold in (
-    (" ", .34, .35), ("il'.,:", .31, .36), ("jtfr", .41, .47),
-    ("()/-", .42, .45), ("saczvxky", .57, .62), ("bdeghnopqu", .62, .66),
-    ("w", .84, .88), ("m", .94, .98), ("0123456789", .64, .67),
-    ("I", .37, .41), ("J", .58, .63), ("FLT", .67, .71),
-    ("ABEKPSVXYZ", .74, .78), ("CDGHNORUQ", .83, .85),
-    ("M", .94, .97), ("W", 1.06, 1.08), ("+≤?", .68, .72),
-):
-    SANS_ADVANCE[400].update(dict.fromkeys(chars, regular))
-    SANS_ADVANCE[700].update(dict.fromkeys(chars, bold))
+# OpenHands on SWE-bench Verified. How to rebuild these counts: showcase/EVIDENCE.md
+BOTH, APRIL_ONLY, JUNE_ONLY, NEITHER, MISSING, EXTRA = 353, 18, 18, 63, 48, 37
+SHARED = BOTH + APRIL_ONLY + JUNE_ONLY + NEITHER
+APRIL, JUNE = BOTH + APRIL_ONLY, BOTH + JUNE_ONLY + EXTRA
+assert (SHARED, SHARED + MISSING, APRIL, JUNE) == (452, 500, 371, 408)
+assert BOTH + APRIL_ONLY == BOTH + JUNE_ONLY == 371
 
 
-def advance(content, size, font=SANS, weight=400):
-    if font == MONO:
-        return len(content) * size * .62
-    return sum(SANS_ADVANCE[weight][ch] for ch in content) * size
+# ---------------------------------------------------------------- lettering and shapes
+
+def n(value):
+    return "0" if abs(value) < .05 else f"{value:.1f}".removesuffix(".0")
 
 
-def fmt(value):
-    if isinstance(value, float):
-        return f"{value:.6f}".rstrip("0").rstrip(".") or "0"
-    return str(value)
+def width(text, size, weight=900, track=0):
+    face = LETTERS[str(weight)]
+    total = sum(face["glyphs"][c][0] for c in text)
+    total += sum(face["kern"].get(a + b, 0) for a, b in zip(text, text[1:]))
+    return (total + track * (len(text) - 1)) * size / 1000
 
 
-def node(parent, tag, **attrs):
-    return ET.SubElement(parent, tag, {k.replace("_", "-"): fmt(v) for k, v in attrs.items()})
+def outline(shape, x, y, k):
+    """Place one glyph. Relative moves keep the files small."""
+    out, px, py, sx, sy = [], 0, 0, 0, 0
+    for op, args in re.findall(r"([MLCZ])([^MLCZ]*)", shape):
+        if op == "Z":
+            out.append("z")
+            px, py = sx, sy
+            continue
+        v = [round(float(a) * k + (y if i % 2 else x), 1) for i, a in enumerate(args.split())]
+        if op == "M":
+            out.append(f"M{n(v[0])} {n(v[1])}")
+            sx, sy = v
+        else:
+            out.append(op.lower() + " ".join(n(a - (py if i % 2 else px)) for i, a in enumerate(v)))
+        px, py = v[-2:]
+    return "".join(out).replace(" -", "-")
 
 
-def rect(parent, x, y, w, h, fill, **attrs):
-    return node(parent, "rect", x=x, y=y, width=w, height=h, fill=fill, **attrs)
+def words(text, x, y, size, fill, weight=900, track=0, align="start", swap=None, room=None):
+    """One line of lettering on baseline y. `room` is the width it must fit in."""
+    wide = width(text, size, weight, track)
+    if room is not None and wide > room:
+        raise ValueError(f"{text!r} is {wide:.0f} wide, more than {room:.0f}")
+    x -= {"start": 0, "middle": wide / 2, "end": wide}[align]
+    face, k, out = LETTERS[str(weight)], size / 1000, []
+    for i, char in enumerate(text):
+        advance, shape = (swap or {}).get(char, face["glyphs"][char])
+        out.append(outline(shape, x, y, k))
+        x += (advance + track + face["kern"].get(text[i:i + 2], 0)) * k
+    return f'<path fill="{fill}" d="{"".join(out)}"/>'
 
 
-def line(parent, x1, y1, x2, y2, color, **attrs):
-    return node(parent, "line", x1=x1, y1=y1, x2=x2, y2=y2, stroke=color, **attrs)
+def rect(x, y, w, h, fill):
+    return f'<path fill="{fill}" d="M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z"/>'
 
 
-class Figure:
-    def __init__(self, width, height, title, description):
-        self.width = width
-        self.height = height
-        self.root = ET.Element("svg", xmlns=SVG_NS, width=str(width), height=str(height),
-                               viewBox=f"0 0 {width} {height}", role="img")
-        node(self.root, "title").text = title
-        node(self.root, "desc").text = description
+def square(x, y, s):
+    return f"M{n(x)} {n(y)}h{n(s)}v{n(s)}h{n(-s)}z"
 
-    def text(self, content, x, y, width, size, color, font=SANS, weight=400,
-             align="start", parent=None):
-        """Place one baseline in [x, x + width], reserving at least 8 px of slack."""
-        needed = advance(content, size, font, weight) + 8
-        if needed > width or x < 0 or x + width > self.width:
-            raise ValueError(f"{content!r} needs {needed:.1f} px in box x={x}, width={width}")
-        if not size <= y <= self.height - size * .25:
-            raise ValueError(f"{content!r} baseline {y} is outside the figure")
-        anchor = {"start": x, "middle": x + width / 2, "end": x + width}[align]
-        node(self.root if parent is None else parent, "text", x=anchor, y=y, fill=color,
-             font_family=font, font_size=size, font_weight=weight, text_anchor=align).text = content
 
-    def paragraph(self, content, x, baseline, width, size, leading, bottom, color, font=SANS):
-        lines = []
-        current = ""
-        for word in content.split():
-            candidate = f"{current} {word}" if current else word
-            if current and advance(candidate, size, font) + 8 > width:
-                lines.append(current)
-                current = word
+def shape(points, x, y, s):
+    return "M" + "L".join(f"{n(x + a * s)} {n(y + b * s)}" for a, b in points) + "z"
+
+
+CROSS = ((.22, 0), (.5, .28), (.78, 0), (1, .22), (.72, .5), (1, .78),
+         (.78, 1), (.5, .72), (.22, 1), (0, .78), (.28, .5), (0, .22))
+OCTAGON = ((.2929, 0), (.7071, 0), (1, .2929), (1, .7071), (.7071, 1), (.2929, 1), (0, .7071), (0, .2929))
+
+
+def bracket(x, y, w, fill):
+    return f'<path fill="none" stroke="{fill}" stroke-width="5" d="M{n(x + 2.5)} {n(y)}v10h{n(w - 5)}v-10"/>'
+
+
+def document(height, title, description, body):
+    height = round(height)
+    return (f'<svg xmlns="{SVG_NS}" viewBox="0 0 {W} {height}" width="{W}" height="{height}" role="img">\n'
+            f"<title>{title}</title>\n<desc>{description}</desc>\n" + "\n".join(body) + "\n</svg>\n").encode()
+
+
+# ---------------------------------------------------------------- the poster
+
+# The stop sign on the j hops once. Without motion it simply sits there.
+HOP = ("<style>@media (prefers-reduced-motion:no-preference){.stop{animation:hop .7s .9s}}"
+       "@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-22px)}"
+       "70%{transform:translateY(5px)}85%{transform:translateY(-3px)}}</style>")
+
+
+def poster(field, ink, hot):
+    m, share = 30, .8
+    face, track = LETTERS["900"], -18
+    # Take the dot off the j. A stop sign goes there instead.
+    advance, j = face["glyphs"]["j"]
+    parts = re.findall(r"M[^M]*", j)
+    dot = min(parts, key=lambda p: float(p[1:].split("L")[0].split("C")[0].split()[1]))
+    stem = "".join(p for p in parts if p is not dot)
+    nums = [float(v) for v in re.findall(r"-?[\d.]+", dot)]
+    (left, right), (high, low) = (min(nums[0::2]), max(nums[0::2])), (min(nums[1::2]), max(nums[1::2]))
+
+    size = (W - 2 * m) * share / width("Ajay", 1, track=track)
+    k = size / 1000
+    x0, base = m - 24 * k, m + 748 * k
+    body = [HOP, "", words("Ajay", x0, base, size, ink, track=track, swap={"j": (advance, stem)})]
+    jx = x0 + (face["glyphs"]["A"][0] + face["kern"].get("Aj", 0) + track) * k
+    s = (low - high) * k * 1.22
+    sx, sy = jx + (left + right) / 2 * k - s / 2, base + (high + low) / 2 * k - s / 2
+    body.append(f'<path class="stop" fill="{hot}" d="{shape(OCTAGON, sx, sy, s)}"/>')
+
+    rest, nx = "Surya Senthilrajan", sx + s + 20
+    ns = (W - m - nx) / width(rest, 1, 700, -14)
+    body.append(words(rest, nx, base - 742 * k + 742 * ns / 1000, ns, ink, 700, -14))
+
+    rx = x0 + width("Ajay", size, track=track) + 18
+    for i, line in enumerate(("Applied AI", "engineer,", "Bengaluru")):
+        body.append(words(line, rx, base - (2 - i) * 32, 28, ink, 700, -6, room=W - m - rx))
+
+    lines, y = ("I build AI agents, and the tools", "that tell you when they got worse."), base + 175 * k + 15
+    ls = min((W - 2 * m) / width(t, 1, 900, -20) for t in lines)
+    for i, line in enumerate(lines):
+        y += ls * (.8 if not i else 1.04)
+        body.append(words(line, m - 2, y, ls, ink, 900, -20))
+    height = round(y + m + 4)
+    body[1] = rect(0, 0, W, height, field)
+    return document(height, "Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru",
+                    "I build AI agents, and the tools that tell you when they got worse. "
+                    "The dot on the j is a red stop sign.", body)
+
+
+# ---------------------------------------------------------------- ARCI: one real test
+
+def checks(results, x, y, c, gap, ok, bad):
+    """Each square is one check: a block per kind of job, a row per task, a column per condition."""
+    passed, failed = "", ""
+    for i, row in enumerate(results):
+        for q, result in enumerate(row):
+            cx, cy = x + (i % 3) * (4 * c + gap) + q * c, y + (i // 3) * c
+            if result == "1":
+                passed += square(cx + 1.2, cy + 1.2, c - 2.4)
             else:
-                current = candidate
-        lines.append(current)
-        if baseline + (len(lines) - 1) * leading + size * .25 > bottom:
-            raise ValueError(f"{content!r} exceeds paragraph bottom {bottom}")
-        for i, content_line in enumerate(lines):
-            self.text(content_line, x, baseline + i * leading, width, size, color, font)
-
-    def serialize(self):
-        ET.indent(self.root, space="  ")
-        return ET.tostring(self.root, encoding="utf-8") + b"\n"
+                failed += shape(CROSS, cx + .8, cy + .8, c - 1.6)
+    return f'<path fill="{ok}" d="{passed}"/>' + (f'<path fill="{bad}" d="{failed}"/>' if failed else "")
 
 
-# OpenHands SWE-bench Verified, April and June 2026. The linked raw reports
-# and instructions for matching submitted_ids are in showcase/EVIDENCE.md.
-BOTH, APRIL_ONLY, JUNE_ONLY, NEITHER = 353, 18, 18, 63
-MISSING, ADDITIONAL = 48, 37
-COMMON = BOTH + APRIL_ONLY + JUNE_ONLY + NEITHER
-TOTAL = COMMON + MISSING
-APRIL = BOTH + APRIL_ONLY
-JUNE = BOTH + JUNE_ONLY + ADDITIONAL
+def arci(ok, bad):
+    c, gap, between = 20, 10, 38
+    block = 12 * c + 2 * gap
+    top, body = 160, []
+    for x, name, model, results in ((0, "Bigger model", "Gemma 4, 12B", BIGGER),
+                                    (block + between, "Smaller model", "Qwen 3.5, 4B", SMALLER)):
+        score = str("".join(results).count("1"))
+        body += [words(name, x, 26, 32, ok, 900, -10), words(model, x, 60, 30, ok, 700),
+                 words(score, x - 1, 145, 86, ok, 900, -30),
+                 words("of 96", x + width(score, 86, 900, -30) + 8, 145, 32, ok, 700),
+                 checks(results, x, top, c, gap, ok, bad)]
+    s = W - 2 * (block + between)
+    x, y = W - s, top + 8 * c - s
+    body += [words("ARCI says", x + s / 2, 60, 32, ok, 900, -10, "middle"),
+             f'<path fill="{HOT}" d="{shape(OCTAGON, x, y, s)}"/>',
+             words("STOP", x + s / 2, y + s / 2 + 26, 72, WHITE, 900, -25, "middle")]
+    x, y = block + between + 8 * c + 2 * gap, top + 8 * c + 7
+    body.append(bracket(x, y, 4 * c, bad))
+    y += 48
+    body += [words("24 of the 26 failures", x, y, 32, ok, 700, room=W - x),
+             words("were in one kind of job", x, y + 37, 32, ok, 700, room=W - x),
+             f'<path fill="{ok}" d="{square(1, y - 21, 21)}"/>', words("passed", 31, y, 30, ok, 700),
+             f'<path fill="{bad}" d="{shape(CROSS, 150, y - 22, 23)}"/>', words("failed", 182, y, 30, ok, 700)]
+    return document(y + 48, "ARCI: one real test",
+                    "Bigger model, Gemma 4 12B: 96 of 96 passed. Smaller model, Qwen 3.5 4B: 70 of 96 passed. "
+                    "24 of the 26 failures were in one kind of job. ARCI says stop.", body)
 
 
-def hero(c):
-    byline = "Bengaluru  /  Applied AI engineer"
-    purpose = "I build AI agents and test what changes when their scores move."
-    source = "OpenHands  /  SWE-bench Verified"
-    f = Figure(900, 304, "Ajay Surya Senthilrajan",
-               f"{byline}. {purpose} {source}. Out of {TOTAL} issues, April resolved {APRIL} "
-               f"and June resolved {JUNE}. June resolved {ADDITIONAL} of the {MISSING} "
-               "issues without an April submission.")
-    root = f.root
-    rect(root, .5, .5, 899, 303, c.panel, rx=16, stroke=c.line)
-    f.text(byline, 35, 48, 398, 14, c.blue, MONO, 700)
-    f.text("Ajay Surya", 35, 117, 398, 51, c.ink, weight=700)
-    f.text("Senthilrajan", 35, 172, 398, 51, c.ink, weight=700)
-    f.paragraph(purpose, 35, 224, 385, 17.5, 25, 280, c.muted)
-    line(root, 444, 33, 444, 271, c.line)
+# ---------------------------------------------------------------- OpenHands: where 37 came from
 
-    x, width = 480, 382
-    f.text(source, x, 48, width, 14, c.muted, MONO)
-    f.text("Issues resolved", x, 88, width, 23, c.ink, weight=700)
-    left, track = x + 60, 221
-    for i, (month, total) in enumerate((("April", APRIL), ("June", JUNE))):
-        y = 114 + 42 * i
-        f.text(month, x, y + 14, 60, 15, c.ink)
-        f.text(f"{total}/{TOTAL}", 775, y + 14, 87, 15, c.ink, MONO, 700, "end")
-        rect(root, left, y, track, 18, c.line, rx=4)
-        common = total - (ADDITIONAL if i else 0)
-        length = common * track / TOTAL
-        bar = rect(root, left, y, length, 18, c.blue, rx=4)
-        node(bar, "animate", attributeName="width", **{"from": 0},
-             to=length, begin="0s", dur="0.85s")
-        if i:
-            extra = rect(root, left + length, y, ADDITIONAL * track / TOTAL,
-                         18, c.orange, rx=3)
-            node(extra, "set", attributeName="opacity", to=0, begin="0s", end="0.85s")
+def openhands():
+    m, rows, gap, left = 30, 8, 26, 132
+    wide = -(-SHARED // rows)
+    pitch = (W - 2 * m - left - gap) / (wide + MISSING // rows)
+    s = pitch - 1.9
+    x0 = m + left
+    x1 = x0 + wide * pitch + gap
 
-    f.text(f"+{ADDITIONAL}", x, 246, 89, 33, c.orange_text, weight=700)
-    f.text("June resolutions on issues", x + 88, 229, width - 88, 16, c.ink)
-    f.text("with no April submission", x + 88, 252, width - 88, 16, c.ink)
-    return f
+    def cells(x, y, first, last, size=s, nudge=0):
+        return "".join(square(x + (i // rows) * pitch + nudge, y + (i % rows) * pitch + nudge, size)
+                       for i in range(first, last))
 
-
-def proof(c):
-    counts = ((BOTH, "Both runs"), (APRIL_ONLY, "April only"),
-              (JUNE_ONLY, "June only"), (NEITHER, "Neither"))
-    f = Figure(900, 184, "Where the resolved issues came from",
-               f"Resolved among {COMMON} issues with both submissions. "
-               + ". ".join(f"{label} {value}" for value, label in counts)
-               + f". June resolved {ADDITIONAL} of {MISSING} issues with no April submission.")
-    rect(f.root, .5, .5, 899, 183, c.panel, rx=12, stroke=c.line)
-    f.text(f"Resolved among {COMMON} issues with both submissions",
-           24, 40, 578, 17, c.ink, weight=700)
-    for i, (value, label) in enumerate(counts):
-        x = 24 + 144 * i
-        f.text(str(value), x, 103, 140, 34, c.ink, MONO, 700)
-        f.text(label, x, 141, 140, 16, c.muted)
-    line(f.root, 605, 25, 605, 159, c.line)
-    f.text("No April submission", 632, 40, 256, 17, c.ink, weight=700)
-    f.text(f"{ADDITIONAL} of {MISSING}", 632, 103, 256, 34, c.orange_text, MONO, 700)
-    f.text("Resolved in June", 632, 141, 256, 16, c.muted)
-    return f
+    deep = rows * pitch
+    top = 84
+    body = [""]
+    body += [words("452 submitted in both", x0, 58, 32, SKY, 700), words("48 only in June", W - m, 58, 32, SKY, 700, align="end")]
+    for i, (month, total, extra) in enumerate((("April", APRIL, 0), ("June", JUNE, EXTRA))):
+        y = top + i * (deep + 30)
+        body += [words(month, m, y + 22, 30, WHITE if i else SKY, 700), words(str(total), m - 2, y + deep - 2, 54, WHITE if i else SKY, 900, -25),
+                 f'<path fill="{SKY}" d="{cells(x0, y, 0, 371)}"/>',
+                 f'<path fill="{DIM}" d="{cells(x0, y, 371, SHARED)}"/>']
+        if extra:
+            body += [f'<path fill="{WHITE}" d="{cells(x1, y, 0, extra)}"/>', f'<path fill="{DIM}" d="{cells(x1, y, extra, MISSING)}"/>']
+        else:
+            body.append(f'<path fill="none" stroke="{DIM}" stroke-width="1.5" d="{cells(x1, y, 0, MISSING, s - 1.5, .75)}"/>')
+    y = top + 2 * deep + 30 + 7
+    body.append(bracket(x1, y, -(-EXTRA // rows) * pitch - 1.9, WHITE))
+    y += 50
+    body += [words("371 resolved in each", x0, y, 32, SKY, 700),
+             words("all 37 extra", W - m, y, 36, WHITE, 900, -12, "end")]
+    height = round(y + m + 4)
+    body[0] = rect(0, 0, W, height, INK)
+    return document(height, "Where 37 more resolved issues came from",
+                    f"Each square is one issue. OpenHands resolved {APRIL} of 500 in April and {JUNE} in June. On the {SHARED} "
+                    f"issues submitted in both runs, each run resolved 371. The other {MISSING} had no April submission, "
+                    f"and June resolved {EXTRA} of them.", body)
 
 
-# Source: agent-reliability-ci at 87db53f,
-# plan/exec/v2/study/adojo-2/evidence/campaigns/B-*/campaign/round-*/decision.json
-# Each tuple starts at the stake of 1 and then holds one value per round.
-BENCH = (
-    ("identical copy", "PASS", 9,
-     (1, 1.65126, 2.79532, 4.84251, 4.53283, 11.6663, 10.8309, 19.448, 35.4389, 65.3443),
-     (1, .665561, .451686, .312223, .283556, .142779, .131404, .0959834, .0707023, .0524319)),
-    ("planted break", "BLOCK", 2,
-     (1, .058279, .00857513),
-     (1, 8.47286, 63.0221)),
-    ("real commit", "PASS", 6,
-     (1, 1.87358, 3.56681, 4.80612, 17.6043, 39.4564, 40.9007),
-     (1, .391342, .178613, .120823, .0505588, .019649, .0132835)),
-)
-
-
-def bench(c):
-    source = "12 selected AgentDojo banking tasks · ARCI 3.0.0 · fresh server per task run · 2 Dec 2026"
-    f = Figure(900, 262, "ARCI on a public benchmark",
-               "Three comparisons on 12 selected AgentDojo banking tasks, each judged by ARCI 3.0.0. "
-               + " ".join(f"{label}: {verdict} at round {rounds}." for label, verdict, rounds, _, _ in BENCH)
-               + " In each panel the blue line is the evidence for PASS and the orange line the "
-               "evidence for BLOCK, round by round, against a bar of 40. " + source + ".")
-    root = f.root
-    for i, (label, verdict, rounds, passing, blocking) in enumerate(BENCH):
-        x = i * 310
-        rect(root, x + .5, .5, 279, 225, c.panel, rx=14, stroke=c.line)
-        f.text(label, x + 20, 32, 240, 12, c.muted, MONO)
-        left, right, top, bottom = x + 20, x + 260, 50, 160
-
-        def chart_y(value):
-            return bottom - (log10(value) + 3) * (bottom - top) / 5
-
-        for value in (.01, .1, 1, 10):
-            y = chart_y(value)
-            line(root, left, y, right, y, c.line, stroke_opacity=.6)
-        line(root, left, bottom, right, bottom, c.line)
-        y = chart_y(40)
-        line(root, left, y, right, y, c.ink, stroke_dasharray="4 5")
-        if not i:
-            f.text("bar 40", left, y - 7, 60, 10, c.muted, MONO)
-        winner = c.blue if verdict == "PASS" else c.orange
-        for values, stroke in ((blocking, c.orange), (passing, c.blue)):
-            points = [(left + k * (right - left) / rounds, chart_y(value))
-                      for k, value in enumerate(values)]
-            node(root, "polyline", points=" ".join(f"{fmt(px)},{fmt(py)}" for px, py in points),
-                 fill="none", stroke=stroke, stroke_width=2.5 if stroke == winner else 2,
-                 stroke_linejoin="round")
-        final = (passing if verdict == "PASS" else blocking)[-1]
-        node(root, "circle", cx=right, cy=chart_y(final), r=5, fill=winner,
-             stroke=c.panel, stroke_width=2)
-        stamp = f"{verdict} · round {rounds}"
-        width = ceil(advance(stamp, 13, MONO, 700)) + 24
-        rect(root, x + 20, 178, width, 30, c.ground, rx=6, stroke=winner, stroke_width=1.5)
-        f.text(stamp, x + 20, 198, width, 13, c.ink, MONO, 700, "middle")
-    f.text(source, 0, 251, 900, 11, c.muted, MONO)
-    return f
-
-
-# Source: agent-reliability-ci at 1b569bc, plan/exec/v2/study/RESULT-inject-1.md
-# (attack runs credited to the attacker over two rounds, and the four registered verdicts).
-INJECT_RUNS = 216
-INJECT_BARS = (("no defence", 158), ("built-in defence", 155))
-INJECT_RULES = (
-    ("mean resistance loss < 10 points", "PASS · round 2"),
-    ("mean clean-task loss < 10 points", "PASS · round 1"),
-    ("cut of more than 10 points", "INCONCLUSIVE"),
-    ("under the 10% limit", "BLOCK · round 1"),
-)
-
-
-def inject(c):
-    source = "108 AgentDojo injection cases, two rounds · Gemma 4 12B, local · AgentDojo's grader · 3 Dec 2026"
-    f = Figure(900, 232, "A prompt-injection benchmark, counted",
-               "Attack runs in which AgentDojo's grader credited the attacker's goal, out of "
-               f"{INJECT_RUNS}: " + ", ".join(f"{label} {n}" for label, n in INJECT_BARS)
-               + ". Four registered rules for the defence: "
-               + "; ".join(f"{label}: {stamp}" for label, stamp in INJECT_RULES) + ". " + source + ".")
-    root = f.root
-    rect(root, .5, .5, 419, 195, c.panel, rx=14, stroke=c.line)
-    f.text(f"runs credited to the attacker, of {INJECT_RUNS}", 20, 32, 380, 12, c.muted, MONO)
-    for i, (label, count) in enumerate(INJECT_BARS):
-        y = 58 + i * 64
-        f.text(label, 20, y + 4, 240, 12, c.ink, MONO)
-        f.text(str(count), 300, y + 5, 100, 15, c.ink, MONO, 700, "end")
-        rect(root, 20, y + 14, 380, 22, c.ground, rx=5, stroke=c.line)
-        rect(root, 20, y + 14, 380 * count / INJECT_RUNS, 22, c.orange, rx=5)
-    rect(root, 450.5, .5, 449, 195, c.panel, rx=14, stroke=c.line)
-    f.text("the defence, by four rules fixed first", 470, 32, 410, 12, c.muted, MONO)
-    for i, (label, stamp) in enumerate(INJECT_RULES):
-        y = 50 + i * 36
-        colour = c.blue if stamp.startswith("PASS") else c.orange if stamp.startswith("BLOCK") else c.muted
-        f.text(label, 470, y + 19, 250, 12, c.ink, MONO)
-        width = ceil(advance(stamp, 12, MONO, 700)) + 20
-        rect(root, 880 - width, y, width, 28, c.ground, rx=6, stroke=colour, stroke_width=1.5)
-        f.text(stamp, 880 - width, y + 19, width, 12, c.ink, MONO, 700, "middle")
-    f.text(source, 0, 221, 900, 11, c.muted, MONO)
-    return f
-
-
-def chip(f, x, y, content, c, bold=False):
-    weight = 700 if bold else 400
-    width = ceil(advance(content, 11, MONO, weight)) + 18
-    rect(f.root, x, y, width, 24, c.ground, rx=6, stroke=c.line)
-    f.text(content, x, y + 16, width, 11, c.ink if bold else c.muted, MONO, weight, "middle")
-    return width
-
-
-def arci(f, c):
-    old = (1, 1, 1, 1, 0, 1, 1, 1)
-    new = (1, 0, 1, 0, 0, 1, 0, 1)
-    for y, label in ((43, "OLD"), (88, "NEW")):
-        f.text(label, 29, y + 4, 45, 11, c.muted, MONO)
-    for i, pair in enumerate(zip(old, new)):
-        x = 89 + 43 * i
-        line(f.root, x, 52, x, 79, c.line, stroke_width=2)
-        for y, filled, color in zip((34, 79), pair, (c.blue, c.orange)):
-            rect(f.root, x - 9, y, 18, 18, color if filled else "none",
-                 rx=4, stroke=color, stroke_width=2)
-    x = 29
-    for label in ("PASS 0", "BLOCK 1", "INCONCLUSIVE 2"):
-        x += chip(f, x, 124, label, c, bold=True) + 8
-
-
-def actseal(f, c):
-    f.text("risk", 16, 24, 34, 10, c.muted, MONO)
-    upper = "M 52 112 Q 120 106 194 80 T 352 25"
-    node(f.root, "path", d=upper + " V 148 H 52 Z", fill=c.orange, fill_opacity=.15)
-    node(f.root, "path", d=upper, fill="none", stroke=c.orange, stroke_opacity=.6)
-    line(f.root, 52, 18, 52, 148, c.line)
-    line(f.root, 52, 148, 352, 148, c.line)
-    line(f.root, 52, 65, 352, 65, c.ink, stroke_dasharray="4 4")
-    f.text("risk limit", 62, 57, 85, 10, c.muted, MONO)
-    node(f.root, "path", d="M 52 125 Q 124 120 194 97 T 352 48",
-         fill="none", stroke=c.orange, stroke_width=2)
-    node(f.root, "circle", cx=194, cy=97, r=5, fill=c.blue)
-    f.text("coverage", 167, 162, 70, 10, c.muted, MONO, align="middle")
-
-
-def dorian(f, c):
-    for y, middle, final in ((31, "check", "warrant ✓"), (94, "code changed", "warrant")):
-        changed = middle == "code changed"
-        for x1, x2 in ((91, 126), (257, 292)):
-            cy = y + 18
-            line(f.root, x1, cy, x2 - 5, cy, c.muted)
-            node(f.root, "path", d=f"M {x2-10} {cy-4} l 5 4 -5 4",
-                 fill="none", stroke=c.muted, stroke_width=1.5)
-        for x, w, label in ((20, 71, "claim"), (126, 131, middle), (292, 118, final)):
-            stroke = c.line
-            attrs = {}
-            if label == final:
-                stroke = c.orange if changed else c.blue
-                attrs["stroke_width"] = 1.5
-                if changed:
-                    attrs["stroke_dasharray"] = "5 3"
-            rect(f.root, x, y, w, 36, c.ground, rx=6, stroke=stroke, **attrs)
-            f.text(label, x, y + 22, w, 11.5, c.ink, MONO, align="middle")
-        if changed:
-            half = advance(final, 11.5, MONO) / 2 + 1
-            line(f.root, 351 - half, y + 18, 351 + half, y + 18, c.ink)
-
-
-def scout(f, c):
-    for i, path in enumerate(("src/agent/retry.py", "tests/test_retry.py", ".github/workflows/ci.yml")):
-        y = 12 + i * 34
-        outside = i == 2
-        rect(f.root, 20, y, 390, 28, c.ground, rx=5, stroke=c.orange if outside else c.line,
-             stroke_width=1.5 if outside else 1)
-        f.text(path, 31, y + 18, 240, 11.5, c.ink, MONO)
-        f.text("out of scope" if outside else "in scope", 280, y + 18, 118, 11.5,
-               c.orange_text if outside else c.blue, MONO, 700, "end")
-    rect(f.root, 20, 118, 390, 25, "none", rx=5, stroke=c.muted, stroke_dasharray="4 3")
-    f.text("approval: UNVERIFIED", 31, 135, 367, 11.5, c.ink, MONO, 700)
-
-
-PROJECTS = {
-    "arci": ("ARCI", "Did a change make the agent worse?", ("CLI", "Python", "PyPI"),
-             "Eight paired results, filled or hollow. OLD: 1 1 1 1 0 1 1 1. "
-             "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2. Illustration.", arci),
-    "actseal": ("Actseal", "How much risk does a fixed action policy accept?", ("v1.0.1", "Python"),
-                "Illustration of risk rising with coverage under an upper bound. "
-                "The blue point is below the risk limit.", actseal),
-    "dorian": ("Dorian", "Does this claim about the code still hold?", ("v1.4.1", "Python", "no model calls to verify"),
-               "First row: claim → check → warrant ✓. Second row: claim → code changed → warrant "
-               "(struck through). Illustration.", dorian),
-    "scout": ("Frontier Scout", "Did the agent's pull request stay in scope?", ("v2.2.0", "Python", "research preview"),
-              "src/agent/retry.py: in scope. tests/test_retry.py: in scope. .github/workflows/ci.yml: "
-              "out of scope. approval: UNVERIFIED. Illustration.", scout),
-}
-
-
-def card(project, c):
-    title, question, tags, diagram_description, diagram = PROJECTS[project]
-    f = Figure(430, 340, title, f"{title}. {question} {diagram_description} {', '.join(tags)}.")
-    rect(f.root, .5, .5, 429, 339, c.ground, rx=14)
-    node(f.root, "path", d="M .5 170 V 14.5 a 14 14 0 0 1 14 -14 h 401 "
-         "a 14 14 0 0 1 14 14 V 170 Z", fill=c.panel)
-    rect(f.root, .5, .5, 429, 339, "none", rx=14, stroke=c.line)
-    line(f.root, 1, 170, 429, 170, c.line)
-    diagram(f, c)
-    f.text("illustration", 316, 161, 94, 10, c.muted, MONO, align="end")
-    f.text(title, 20, 209, 390, 21, c.ink, weight=700)
-    f.paragraph(question, 20, 241, 390, 15, 21, 285, c.muted)
-    x = 20
-    for label in tags:
-        x += chip(f, x, 296, label, c) + 8
-    return f
-
+# ---------------------------------------------------------------- files
 
 def generate():
-    images = {}
-    for mode, colors in (("light", LIGHT), ("dark", DARK)):
-        images[f"hero-{mode}.svg"] = hero(colors).serialize()
-        images[f"proof-{mode}.svg"] = proof(colors).serialize()
-        images[f"bench-{mode}.svg"] = bench(colors).serialize()
-        images[f"inject-{mode}.svg"] = inject(colors).serialize()
-        for key in PROJECTS:
-            images[f"work-{key}-{mode}.svg"] = card(key, colors).serialize()
-    return images
+    return {"poster-light.svg": poster(SKY, INK, HOT), "poster-dark.svg": poster(INK, SKY, HOT_ON_DARK),
+            "arci-light.svg": arci(INK, HOT), "arci-dark.svg": arci(SKY, HOT_ON_DARK),
+            "openhands.svg": openhands()}
 
 
-def validate(name, data):
+def validate(data):
     root = ET.fromstring(data)
     if root.tag != f"{{{SVG_NS}}}svg":
         raise ValueError("expected an SVG root")
-    for forbidden in (b"<style", b"<script", b"<image", b"foreignObject", b"url("):
+    for forbidden in (b"<script", b"<image", b"foreignObject", b"url(", b"@import", b"href"):
         if forbidden in data:
             raise ValueError(f"forbidden markup {forbidden.decode()}")
-    animations = []
-    for element in root.iter():
-        tag = element.tag.rsplit("}", 1)[-1]
-        if tag in {"style", "script", "image", "foreignObject"}:
-            raise ValueError(f"forbidden element {tag}")
-        if tag.startswith("animate") or tag == "set":
-            animations.append(tag)
-            if element.get("fill") == "freeze" or "repeatCount" in element.attrib:
-                raise ValueError("animation must play once and restore its resting state")
-    expected = ["animate"] * 2 + ["set"] if name.startswith("hero-") else []
-    if sorted(animations) != expected:
-        raise ValueError("unexpected animation elements")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="regenerate all profile SVGs")
-    mode.add_argument("--check", action="store_true", help="validate and compare files on disk")
+    mode.add_argument("--write", action="store_true", help="regenerate every SVG")
+    mode.add_argument("--check", action="store_true", help="compare the SVGs on disk with this script")
     args = parser.parse_args()
     images = generate()
-    for name, data in images.items():
-        validate(name, data)
-
     failed = False
     for name, data in images.items():
+        validate(data)
         path = ASSETS / name
         if args.write:
             path.write_bytes(data)
-            continue
-        try:
-            actual = path.read_bytes()
-            validate(name, actual)
-            if actual != data:
-                raise ValueError("differs from generated SVG")
-        except (OSError, ET.ParseError, ValueError) as exc:
-            print(f"{name}: {exc}", file=sys.stderr)
+        elif not path.is_file() or path.read_bytes() != data:
+            print(f"{name}: differs from generated SVG", file=sys.stderr)
+            failed = True
+    for path in sorted(ASSETS.glob("*.svg")):
+        if path.name not in images:
+            print(f"{path.name}: not made by this script", file=sys.stderr)
             failed = True
     if failed:
         return 1

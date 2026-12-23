@@ -1,65 +1,63 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" alt="Ajay Surya Senthilrajan, applied AI engineer in Bengaluru. OpenHands resolved 371 of 500 issues in April and 408 in June. Each run resolved 371 of the 452 issues with submissions in both." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-dark.svg">
+  <img src="assets/poster-light.svg" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse." width="100%">
 </picture>
 
-**[Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [One-page portfolio (PDF)](showcase/Ajay_Surya_Engineering_Evidence.pdf) · [Engineering notes](showcase/EVIDENCE.md)**
+**[Email](mailto:ajaysuryasenthilrajan@gmail.com)** · **[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)** · **[One-page PDF](showcase/Ajay_Surya_Engineering_Evidence.pdf)** · **[arcievals.com](https://arcievals.com/)**<br>
+LangGraph, retrieval, agent evaluation, Mistral&nbsp;7B. Open to senior applied AI roles in Bengaluru.
 
-I built retrieval tools for regulatory search at Redica Systems and adapted Mistral for legal search at Zolvit. I’m looking for an applied AI or ML engineering role in Bengaluru or remote from India.
+## ARCI checks whether a new version of an agent got worse
 
-## Where did 37 more resolved issues come from?
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/arci-dark.svg">
+  <img src="assets/arci-light.svg" alt="One real test. The bigger model, Gemma 4 12B, passed 96 of 96 checks. The smaller model, Qwen 3.5 4B, passed 70 of 96, and 24 of its 26 failures were in one kind of job. ARCI says stop." width="100%">
+</picture>
 
-**[Read my OpenHands analysis](https://arcievals.com/case-studies/evaluation-coverage/)** · [Check the count here on GitHub](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from)
+I built ARCI to run the old and new version of an AI agent on the same tasks and give one of three answers: **ship**, **stop** or **not enough evidence yet** (PASS, BLOCK or INCONCLUSIVE in the tool). It is open source: Python, Apache-2.0, on PyPI and as a GitHub Action.
 
-OpenHands resolved **371 out of 500 issues in April and 408 in June** on SWE-bench Verified. I matched the two public runs by issue ID and checked which issues had a submission.
+The stop sign is a real result. I replaced a bigger model with a smaller one in an example order-support agent with made-up orders, and tested both on one laptop: 24 tasks, each under four conditions, such as a tool timing out. The bigger one passed all 96 checks, the smaller one 70. **ARCI said stop after one round.** 24 of the 26 failures were in jobs that check stock and add a note.
 
-- **452 issues had submissions in both runs.** Each run resolved 371. The June run resolved 18 that April didn’t, and vice versa.
-- **48 had no April submission.** June resolved 37 of them. That accounts for the entire net increase.
+In that round, one wrong tool call ended the task. In a follow-up, both models could see their own tool errors, and the answer was not enough evidence yet.
 
-The dates and agent versions differed. These reports show where the score changed. They can’t tell us how the April agent would have done on the missing submissions.
-
-[April report](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) · [June report](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json) · [Explore ARCI](https://arcievals.com/)
-
-## Evaluation work in other projects
-
-- **Pydantic AI** · I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. The [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
-- **τ²-Bench** · I [tested a weaker scoring rule](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074) that let an agent pass after buying too much data. The author [reproduced the result and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107) to the open pull request.
-- **Microsoft Waza** · I [proposed release-policy tests](https://github.com/microsoft/waza/pull/1577) that distinguish an exact tie at the allowed loss from a result just outside it. The pull request is open.
+**[Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)** · [Get the code](https://github.com/ajaysurya1221/agent-reliability-ci) · [Run it in CI](https://arcievals.com/guides/ai-agent-regression-testing/)
 
 ## What I built at work
 
-**Redica Systems · Data Engineer II (MLE)**
+**Redica Systems** · Data Engineer II (MLE)
 
-“Which of those sites had earlier findings?” To answer that follow-up, a regulatory assistant has to remember the sites from the previous turn and look up their histories. I worked on conversation state and MCP retrieval tools for a LangGraph assistant built with Python and FastAPI. It could search documents, query Neo4j with Cypher and translate questions into SQL.
+> “Which of those sites had earlier findings?”
 
-I also owned OCR engineering on AWS. I served PaddleOCR-VL-1.6 with vLLM and kept large documents within memory limits by batching pages, writing intermediate results to disk and bounding concurrency.
+To answer that, a regulatory assistant has to remember the sites from its last answer, then look up their histories.
 
-**Zolvit · Software Engineer, ML**
+- **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** I worked on that memory, and on the MCP tools it used to search documents, query Neo4j and turn questions into SQL. Built with LangGraph, Python and FastAPI.
+- **OCR on AWS.** I owned the OCR engineering. I served PaddleOCR-VL-1.6 with vLLM and kept large documents within memory limits.
 
-I adapted Mistral 7B for legal search and question answering through continued pre-training and fine-tuning. I combined keyword search with Sentence-Transformers embeddings and used a cross-encoder to rerank the cases against each query.
+**Zolvit** · Software Engineer, ML
 
-## ARCI · Regression testing for AI agents
+- **[Legal search](showcase/EVIDENCE.md#mistral-7b-for-legal-search-and-question-answering).** I combined keyword search with embeddings, then reranked the cases with a cross-encoder.
+- **Mistral 7B.** I adapted it for legal search and question answering, through continued pre-training and fine-tuning.
 
-I built [ARCI](https://github.com/ajaysurya1221/agent-reliability-ci) to compare two versions of an agent on the same tasks. Teams can inspect saved runs in a browser or test a change in CI with a Python CLI and GitHub Action.
+## OpenHands resolved 37 more issues. Where did they come from?
 
-For a controlled check, I used a simulated inventory system and changed one instruction about retrying a timed-out tool. Inspecting the traces also exposed an error in my own setup. The tool definitions lacked their parameters. I fixed that and kept the invalid run in the record.
+<img src="assets/openhands.svg" alt="Two rows of 500 squares, one square for each issue. April resolved 371 and June 408. On the 452 issues submitted in both runs, each resolved 371. The other 48 had no April submission, and June resolved 37 of them." width="100%">
 
-[Inspect the agent and its results](showcase/EVIDENCE.md#an-open-source-agent-you-can-inspect) · [Run a check in CI](https://arcievals.com/guides/ai-agent-regression-testing/)
+Each square is one issue, sorted by result within each run, and the bright ones were resolved. I matched two public runs of this coding agent on SWE-bench Verified, issue by issue. On the 452 issues submitted in both, each resolved 371: June gained 18 and lost 18. **All 37 extra came from the 48 issues April never submitted.** The dates and agent versions differed, so this shows where the score changed, not why.
 
-## More open-source work
+**[Count them yourself](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from)** · [Read the analysis](https://arcievals.com/case-studies/evaluation-coverage/)
 
-- **[Actseal](https://github.com/ajaysurya1221/actseal)** measures how often a decision policy accepts actions and how often those actions disagree with the labels. [Watch the demo](showcase/actseal-demo.mp4).
-- **[Dorian](https://github.com/ajaysurya1221/dorian)** turns claims about code into executable checks and rechecks them after a change.
+## My work in other projects
+
+- **Pydantic AI.** I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. The [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
+- **τ²-Bench.** I [tested a weaker scoring rule](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074) that let an agent pass after buying too much data. The author [reproduced the result and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107) to the pull request, which is still open.
+- **Microsoft Waza.** I [proposed release-policy tests](https://github.com/microsoft/waza/pull/1577) that tell an exact tie at the allowed loss from a result just outside it. The pull request is open.
+
+## More open source
+
+- **[Actseal](https://github.com/ajaysurya1221/actseal)** measures how often a policy accepts actions, and how often those actions disagree with the labels.
+- **[Dorian](https://github.com/ajaysurya1221/dorian)** turns claims about code into checks and runs them again after a change.
 - **[Frontier Scout](https://github.com/ajaysurya1221/frontier-scout)** checks whether an agent’s pull request stayed within its declared scope.
+- **[Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph)** evaluates supplied evidence against an acceptance policy.
 
-## Selected writing and experiments
+[Recorded demos and diagrams](showcase/README.md)
 
-- [How I built retrieval tools, handled large documents and tested an agent](showcase/EVIDENCE.md)
-- [Where ARCI’s research rule trails agentstats K10 in simulations](https://arcievals.com/evidence/low-disagreement/) · selection results, pending independent qualification
-- [Fresh runs of hosted models and the limits of small test suites](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md)
-- [Evaluating a prompt-injection defence on AgentDojo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/1b569bc/plan/exec/v2/study/RESULT-inject-1.md)
-- [Testing a real AgentDojo change with a fresh model server for each task](https://github.com/ajaysurya1221/agent-reliability-ci/blob/87db53f/plan/exec/v2/study/RESULT-adojo-2.md)
-
-[Recorded demos and architecture diagrams](showcase/README.md) · [Registered studies and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md)
-
-<sub>I use AI coding assistants as pair programmers. My public examples use open-source or simulated workloads. Employer code and customer data stay private.</sub>
+<sub>I use AI coding assistants. Employer code and customer data stay private.</sub>
