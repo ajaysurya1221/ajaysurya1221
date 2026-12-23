@@ -2,7 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
-from math import ceil, hypot, log10
+from math import ceil, log10
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -112,94 +112,75 @@ class Figure:
         return ET.tostring(self.root, encoding="utf-8") + b"\n"
 
 
-# Source: docs/results/plugin-eval-2026-11-30/v1-v3-report.txt
-BLOCK = (1, 1.48593, 2.23439, 3.3986, 5.22565, 8.11554, 12.718, 20.0914,
-         25.528, 22.7198, 35.9824, 57.3692)
-PASS = (1, .469005, .245135, .138578, .0822365, .050144, .0310162, .0193256,
-        .0111941, .00891492, .0055908, .00350762)
+# OpenHands SWE-bench Verified, April and June 2026. The linked raw reports
+# and instructions for matching submitted_ids are in showcase/EVIDENCE.md.
+BOTH, APRIL_ONLY, JUNE_ONLY, NEITHER = 353, 18, 18, 63
+MISSING, ADDITIONAL = 48, 37
+COMMON = BOTH + APRIL_ONLY + JUNE_ONLY + NEITHER
+TOTAL = COMMON + MISSING
+APRIL = BOTH + APRIL_ONLY
+JUNE = BOTH + JUNE_ONLY + ADDITIONAL
 
 
-def hide_during_draw(element):
-    node(element, "set", attributeName="opacity", to=0, begin="0s", end="4.4s")
-
-
-def hero(theme):
-    byline = "ajaysurya1221 · applied AI engineer · Bengaluru"
-    purpose = "I build tests that tell you whether a change made an AI agent worse."
-    source = "a real ARCI run · 30 Nov 2026"
-    stamp = "BLOCK · exit 1"
-    f = Figure(900, 320, "Ajay Surya Senthilrajan",
-               f"{byline}. Ajay Surya Senthilrajan. {purpose} {source}. From round 1 to "
-               f"round 11, the orange BLOCK score crosses bar 40 and ends at 57.3692. "
-               f"The blue PASS score ends at 0.00350762. {stamp}.")
+def hero(c):
+    byline = "Bengaluru  /  Applied AI engineer"
+    purpose = "I build AI agents and test what changes when their scores move."
+    source = "OpenHands  /  SWE-bench Verified"
+    f = Figure(900, 304, "Ajay Surya Senthilrajan",
+               f"{byline}. {purpose} {source}. Out of {TOTAL} issues, April resolved {APRIL} "
+               f"and June resolved {JUNE}. June resolved {ADDITIONAL} of the {MISSING} "
+               "issues without an April submission.")
     root = f.root
-    if theme == DARK:
-        rect(root, .5, .5, 899, 319, DARK.ground, rx=16, stroke=DARK.line, stroke_width=1)
-    else:
-        rect(root, 0, 0, 900, 320, DARK.ground, rx=16)
-    f.text(byline, 40, 63, 440, 12, DARK.muted, MONO)
-    f.text("Ajay Surya", 40, 133, 440, 54, DARK.ink, weight=700)
-    f.text("Senthilrajan", 40, 188, 440, 54, DARK.ink, weight=700)
-    f.paragraph(purpose, 40, 236, 440, 18, 25, 280, "#C9D1D9")
+    rect(root, .5, .5, 899, 303, c.panel, rx=16, stroke=c.line)
+    f.text(byline, 35, 48, 398, 14, c.blue, MONO, 700)
+    f.text("Ajay Surya", 35, 117, 398, 51, c.ink, weight=700)
+    f.text("Senthilrajan", 35, 172, 398, 51, c.ink, weight=700)
+    f.paragraph(purpose, 35, 224, 385, 17.5, 25, 280, c.muted)
+    line(root, 444, 33, 444, 271, c.line)
 
-    root.append(ET.Comment(" Source: docs/results/plugin-eval-2026-11-30/v1-v3-report.txt "))
-    left, right, top, bottom = 540, 853, 48, 228
+    x, width = 480, 382
+    f.text(source, x, 48, width, 14, c.muted, MONO)
+    f.text("Issues resolved", x, 88, width, 23, c.ink, weight=700)
+    left, track = x + 60, 221
+    for i, (month, total) in enumerate((("April", APRIL), ("June", JUNE))):
+        y = 114 + 42 * i
+        f.text(month, x, y + 14, 60, 15, c.ink)
+        f.text(f"{total}/{TOTAL}", 775, y + 14, 87, 15, c.ink, MONO, 700, "end")
+        rect(root, left, y, track, 18, c.line, rx=4)
+        common = total - (ADDITIONAL if i else 0)
+        length = common * track / TOTAL
+        bar = rect(root, left, y, length, 18, c.blue, rx=4)
+        node(bar, "animate", attributeName="width", **{"from": 0},
+             to=length, begin="0s", dur="0.85s")
+        if i:
+            extra = rect(root, left + length, y, ADDITIONAL * track / TOTAL,
+                         18, c.orange, rx=3)
+            node(extra, "set", attributeName="opacity", to=0, begin="0s", end="0.85s")
 
-    def chart_y(value):
-        return bottom - (log10(value) + 3) * (bottom - top) / 5
-
-    for value in (.01, .1, 1, 10):
-        y = chart_y(value)
-        line(root, left, y, right, y, "#21262D")
-    line(root, left, bottom, right, bottom, "#30363D")
-    y = chart_y(40)
-    line(root, left, y, right, y, DARK.ink, stroke_dasharray="4 5")
-    f.text("bar 40", 478, y + 4, 54, 11, DARK.muted, MONO, align="end")
-
-    for values, stroke, thickness in ((BLOCK, DARK.orange, 2.5), (PASS, DARK.blue, 2)):
-        points = [(left + i * (right - left) / 11, chart_y(value))
-                  for i, value in enumerate(values)]
-        length = sum(hypot(x2 - x1, y2 - y1) for (x1, y1), (x2, y2)
-                     in zip(points, points[1:]))
-        path = node(root, "polyline", points=" ".join(f"{fmt(x)},{fmt(y)}" for x, y in points),
-                    fill="none", stroke=stroke, stroke_width=thickness, stroke_linejoin="round",
-                    stroke_dasharray=length, stroke_dashoffset=0)
-        node(path, "animate", attributeName="stroke-dashoffset", **{"from": length},
-             to=0, begin="0s", dur="4.4s")
-    y = chart_y(BLOCK[-1])
-    hide_during_draw(node(root, "circle", cx=right, cy=y, r=5, fill=DARK.orange,
-                          stroke=DARK.ground, stroke_width=2))
-    hide_during_draw(node(root, "circle", cx=right, cy=y, r=11, fill="none",
-                          stroke=DARK.orange, stroke_width=1.5))
-    f.text("start", left, 250, 90, 11, DARK.muted, MONO)
-    f.text("round 11", right - 90, 250, 90, 11, DARK.muted, MONO, align="end")
-    f.text(source, 526, 286, 208, 11, DARK.muted, MONO)
-    group = node(root, "g")
-    rect(group, 738, 265, 132, 33, "none", rx=6, stroke=DARK.orange, stroke_width=1.5)
-    f.text(stamp, 738, 286, 132, 13, DARK.ink, MONO, 700, "middle", group)
-    hide_during_draw(group)
+    f.text(f"+{ADDITIONAL}", x, 246, 89, 33, c.orange_text, weight=700)
+    f.text("June resolutions on issues", x + 88, 229, width - 88, 16, c.ink)
+    f.text("with no April submission", x + 88, 252, width - 88, 16, c.ink)
     return f
 
 
-PROOF = (
-    ("v3.8.1", "ARCI on PyPI, with attestations"),
-    ("8,000+", "automated tests"),
-    ("25", "studies and runs, each registered first"),
-    ("≤ 1 in 40", "limit, proved under stated conditions, on a wrong PASS and on a wrong BLOCK"),
-    ("0 of 400", "wrong calls on an unchanged agent, live hosted models, opt-in rule"),
-)
-
-
 def proof(c):
-    f = Figure(900, 170, "ARCI evidence", ". ".join(f"{v} — {s}" for v, s in PROOF) + ".")
-    for y in (.5, 169.5):
-        line(f.root, 0, y, 900, y, c.line)
-    for i, (value, label) in enumerate(PROOF):
-        x = i * 180
-        if i:
-            line(f.root, x, 20, x, 150, c.line)
-        f.text(value, x + 12, 58, 168, 28, c.ink, weight=700)
-        f.paragraph(label, x + 12, 88, 156, 11.5, 17, 153, c.muted, MONO)
+    counts = ((BOTH, "Both runs"), (APRIL_ONLY, "April only"),
+              (JUNE_ONLY, "June only"), (NEITHER, "Neither"))
+    f = Figure(900, 184, "Where the resolved issues came from",
+               f"Resolved among {COMMON} issues with both submissions. "
+               + ". ".join(f"{label} {value}" for value, label in counts)
+               + f". June resolved {ADDITIONAL} of {MISSING} issues with no April submission.")
+    rect(f.root, .5, .5, 899, 183, c.panel, rx=12, stroke=c.line)
+    f.text(f"Resolved among {COMMON} issues with both submissions",
+           24, 40, 578, 17, c.ink, weight=700)
+    for i, (value, label) in enumerate(counts):
+        x = 24 + 144 * i
+        f.text(str(value), x, 103, 140, 34, c.ink, MONO, 700)
+        f.text(label, x, 141, 140, 16, c.muted)
+    line(f.root, 605, 25, 605, 159, c.line)
+    f.text("No April submission", 632, 40, 256, 17, c.ink, weight=700)
+    f.text(f"{ADDITIONAL} of {MISSING}", 632, 103, 256, 34, c.orange_text, MONO, 700)
+    f.text("Resolved in June", 632, 141, 256, 16, c.muted)
     return f
 
 
@@ -379,7 +360,7 @@ def scout(f, c):
 
 
 PROJECTS = {
-    "arci": ("ARCI", "Did a change make the agent worse?", ("v3.8.1", "Python", "PyPI"),
+    "arci": ("ARCI", "Did a change make the agent worse?", ("CLI", "Python", "PyPI"),
              "Eight paired results, filled or hollow. OLD: 1 1 1 1 0 1 1 1. "
              "NEW: 1 0 1 0 0 1 0 1. PASS 0, BLOCK 1, INCONCLUSIVE 2. Illustration.", arci),
     "actseal": ("Actseal", "How much risk does a fixed action policy accept?", ("v1.0.1", "Python"),
@@ -440,7 +421,7 @@ def validate(name, data):
             animations.append(tag)
             if element.get("fill") == "freeze" or "repeatCount" in element.attrib:
                 raise ValueError("animation must play once and restore its resting state")
-    expected = ["animate"] * 2 + ["set"] * 3 if name.startswith("hero-") else []
+    expected = ["animate"] * 2 + ["set"] if name.startswith("hero-") else []
     if sorted(animations) != expected:
         raise ValueError("unexpected animation elements")
 

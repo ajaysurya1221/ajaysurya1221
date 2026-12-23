@@ -1,10 +1,10 @@
 # Engineering evidence · Ajay Surya Senthilrajan
 
-[Agentic AI & LLM engineering](EVIDENCE.md) · [One-page PDF, 19 Dec 2026](Ajay_Surya_Engineering_Evidence.pdf) · [Career profile](../README.md)
+[Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/) · [One-page PDF](Ajay_Surya_Engineering_Evidence.pdf) · [Career profile](../README.md)
 
-The updated sheet covers my work with LangGraph and Mistral 7B. You can also inspect the [Qwen agent](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py), [compare the two prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) and [read the results of the timeout experiment](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md).
+[Check my OpenHands comparison](EVIDENCE.md#where-did-37-more-resolved-issues-come-from). June resolved 37 more issues overall. The two runs resolved the same number on the 452 issues with submissions in both. [Explore ARCI in a browser](https://arcievals.com/).
 
-[Open the live ARCI comparison](https://arcievals.com/) to inspect the 24 tasks where two public Terminal-Bench runs differed. The [case study and task-level data](https://arcievals.com/case-studies/terminal-bench/) are separate from the recorded fixtures below.
+The [engineering notes](EVIDENCE.md) cover my work with LangGraph and Mistral 7B. You can also inspect the [Qwen agent](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/agent.py), [compare the two prompts](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/examples/ollama_mcp_agent/prompts.py) and [read the results of the timeout experiment](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/results/README.md).
 
 ## Recorded demos from November 2026
 
