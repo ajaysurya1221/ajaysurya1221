@@ -65,7 +65,7 @@ In that round, one wrong tool call ended the task. In a follow-up, both models c
 |---|---|
 | **[Actseal](https://github.com/ajaysurya1221/actseal)** | Measures how often a policy accepts actions, and how often those actions disagree with the labels. |
 | **[Dorian](https://github.com/ajaysurya1221/dorian)** | Turns claims about code into checks and runs them again after a change. |
-| **[Frontier Scout](https://github.com/ajaysurya1221/frontier-scout)** | Checks whether an agent’s pull request stayed within its declared scope. |
+| **[Frontier Scout](https://github.com/ajaysurya1221/frontier-scout)** | Checks whether an agent’s pull request stayed within the scope declared on its base branch. |
 | **[Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph)** | Evaluates supplied evidence against an acceptance policy. |
 
 [Recorded demos and diagrams](showcase/README.md)
