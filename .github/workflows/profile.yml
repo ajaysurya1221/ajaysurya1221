@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Rebuild all SVGs in memory and compare with the tracked files
-        run: python3 -I -B assets/src/make_profile.py --check
+        run: node assets/src/draw.mjs --check
       - name: Check the reviewed one-page PDF
         # Update this digest after reviewing a replacement PDF and its links.
         run: |

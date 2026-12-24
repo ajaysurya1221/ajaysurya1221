@@ -1,7 +1,9 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/poster-dark.svg">
-  <img src="assets/poster-light.svg" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse." width="100%">
+  <img src="assets/poster-light.svg" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse. Under the name runs a line of evidence from a real test." width="100%">
 </picture>
+
+<sub>The line under my name is a real ARCI test: 480 checks of a smaller model, still undecided at the end.</sub>
 
 **[Email](mailto:ajaysuryasenthilrajan@gmail.com)** · **[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)** · **[One-page PDF](showcase/Ajay_Surya_Engineering_Evidence.pdf)** · **[arcievals.com](https://arcievals.com/)**<br>
 LangGraph, retrieval, agent evaluation, Mistral&nbsp;7B. Open to senior applied AI roles in Bengaluru.
@@ -10,30 +12,30 @@ LangGraph, retrieval, agent evaluation, Mistral&nbsp;7B. Open to senior applied 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/arci-dark.svg">
-  <img src="assets/arci-light.svg" alt="One real test. The bigger model, Gemma 4 12B, passed 96 of 96 checks. The smaller model, Qwen 3.5 4B, passed 70 of 96, and 24 of its 26 failures were in one kind of job. ARCI says stop." width="100%">
+  <img src="assets/arci-light.svg" alt="One real test, drawn as a line of evidence. The bigger model, Gemma 4 12B, passed 96 of 96 checks. The smaller model, Qwen 3.5 4B, passed 70 of 96. The line crosses into stop after one round." width="100%">
 </picture>
 
-I built ARCI to run the old and new version of an AI agent on the same tasks and give one of three answers: **ship**, **stop** or **not enough evidence yet** (PASS, BLOCK or INCONCLUSIVE in the tool). It is open source: Python, Apache-2.0, on PyPI and as a GitHub Action.
+I built ARCI to run the old and new version of an AI agent on the same tasks and give one of three answers: **ship**, **stop** or **can’t tell yet** (PASS, BLOCK or INCONCLUSIVE in the tool). It is open source: Python, Apache-2.0, on PyPI and as a GitHub Action.
 
-The stop sign is a real result. On one laptop I replaced a bigger model with a smaller one in an example order-support agent with made-up orders: 24 tasks, each under four conditions, such as a tool timing out. **ARCI said stop after one round.** 24 of the 26 failures were in jobs that check stock and add a note.
+The picture is a real result. Each red dot is a check that the smaller model lost. On one laptop I replaced a bigger model with a smaller one in an example order-support agent with made-up orders: 24 tasks, each under four conditions, such as a tool timing out. **ARCI said stop after one round.** 24 of the 26 failures were in jobs that check stock and add a note.
 
-In that round, one wrong tool call ended the task. In a follow-up, both models could see their own tool errors, and the answer was not enough evidence yet.
+In that round, one wrong tool call ended the task. In a follow-up, both models could see their own tool errors, and after five rounds the answer was “can’t tell yet”. That is the line at the top of this page.
 
 **[Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)** · [Get the code](https://github.com/ajaysurya1221/agent-reliability-ci) · [Run it in CI](https://arcievals.com/guides/ai-agent-regression-testing/)
 
 ## What I built at work
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/memory-dark.svg">
-  <img src="assets/memory-light.svg" alt="A question to a regulatory assistant: which of those sites had earlier findings? Its last answer names some sites, its memory keeps which ones, and its lookup reads their past. The squares are an illustration." width="100%">
-</picture>
-
-To answer that, a regulatory assistant has to remember the sites from its last answer, then look up their histories. The squares are only an illustration.
-
 **Redica Systems** · Data Engineer II (MLE)
 
-- **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** I worked on that memory, and on the MCP tools it used to search documents, query Neo4j and turn questions into SQL. Built with LangGraph, Python and FastAPI.
+- **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** I worked on its memory between questions, and on the MCP tools it used to search documents, query Neo4j and turn questions into SQL. Built with LangGraph, Python and FastAPI.
 - **OCR on AWS.** I owned the OCR engineering. I served PaddleOCR-VL-1.6 with vLLM and kept large documents within memory limits.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/memory-dark.svg">
+  <img src="assets/memory-light.svg" alt="A question to a regulatory assistant: which of those sites had earlier findings? Its last answer names some sites, its memory keeps which ones, and its lookup reads their past. The dots are an illustration." width="100%">
+</picture>
+
+<sub>What the assistant has to remember between two questions. The dots are only an illustration.</sub>
 
 **Zolvit** · Software Engineer, ML
 
@@ -42,9 +44,12 @@ To answer that, a regulatory assistant has to remember the sites from its last a
 
 ## OpenHands resolved 37 more issues. Where did they come from?
 
-<img src="assets/openhands.svg" alt="Two rows of 500 squares, one square for each issue. April resolved 371 and June 408. On the 452 issues submitted in both runs, each resolved 371. The other 48 had no April submission, and June resolved 37 of them." width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/openhands-dark.svg">
+  <img src="assets/openhands-light.svg" alt="Two rows of 500 dots, one dot for each issue. April resolved 371 and June 408. On the 452 issues submitted in both runs, each resolved 371. The other 48 had no April submission, and June resolved 37 of them." width="100%">
+</picture>
 
-Each square is one issue, sorted by result within each run, and the bright ones were resolved. I matched two public runs of this coding agent on SWE-bench Verified, issue by issue. On the 452 issues submitted in both, each resolved 371: June gained 18 and lost 18. **All 37 extra came from the 48 issues April never submitted.** The dates and agent versions differed, so this shows where the score changed, not why.
+**353 resolved in both runs, 18 gained, 18 lost, 37 extra.** Each dot is one issue. Each run is sorted on its own, so a column is not the same issue. The faint dots were not resolved. I matched two public runs of this coding agent on SWE-bench Verified, issue by issue. On the 452 issues submitted in both, each resolved 371. **All 37 extra came from the 48 issues April never submitted.** The dates and agent versions differed, so this shows where the score changed, not why.
 
 **[Count them yourself](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from)** · [Read the analysis](https://arcievals.com/case-studies/evaluation-coverage/)
 
