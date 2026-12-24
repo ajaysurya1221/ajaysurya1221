@@ -204,6 +204,38 @@ def arci(ok, bad):
                     "24 of the 26 failures were in one kind of job. ARCI says stop.", body)
 
 
+# ---------------------------------------------------------------- work: a question that needs a memory
+
+def memory(field, ink, quiet):
+    """An illustration of the regulatory assistant. The squares stand for sites, and count nothing."""
+    m, c = 30, 44
+    body = [""]
+    y = 76
+    for line in ("“Which of those sites", "had earlier findings?”"):
+        body.append(words(line, m - 2, y, 62, ink, 900, -22, room=W - 2 * m))
+        y += 60
+    y += 14
+    top, col = y + 34, (W - 2 * m) / 3
+    parts = (("Its last answer", "names some sites"), ("Its memory", "keeps which ones"), ("Its lookup", "reads their past"))
+    for i, (name, what) in enumerate(parts):
+        x = m + i * col
+        body += [words(name, x, y, 30, ink, 900, -10, room=col - 14), words(what, x, top + 2, 26, ink, 700, room=col - 10)]
+        sites = "".join(square(x + k * c, top + 24, c - 5) for k in range(4))
+        body.append(f'<path fill="{ink}" d="{sites}"/>')
+        if i == 2:
+            past = "".join(square(x + k * c + 1.5, top + 24 + r * c + 1.5, c - 8) for k in range(4) for r in (1, 2))
+            body.append(f'<path fill="none" stroke="{quiet}" stroke-width="3" d="{past}"/>')
+        else:
+            line, tip = x + 4 * c + 6, x + col - 16
+            mid = top + 24 + (c - 5) / 2
+            body.append(f'<path fill="none" stroke="{ink}" stroke-width="5" d="M{n(line)} {n(mid)}H{n(tip)}m-11 -11l11 11l-11 11"/>')
+    height = round(top + 24 + 3 * c + m - 5)
+    body[0] = rect(0, 0, W, height, field)
+    return document(height, "A question that needs a memory",
+                    "Someone asks: which of those sites had earlier findings? The assistant's last answer names some "
+                    "sites, its memory keeps which ones, and its lookup reads their past. The squares are an illustration.", body)
+
+
 # ---------------------------------------------------------------- OpenHands: where 37 came from
 
 def openhands():
@@ -249,6 +281,7 @@ def openhands():
 def generate():
     return {"poster-light.svg": poster(SKY, INK, HOT), "poster-dark.svg": poster(INK, SKY, HOT_ON_DARK),
             "arci-light.svg": arci(INK, HOT), "arci-dark.svg": arci(SKY, HOT_ON_DARK),
+            "memory-light.svg": memory(SKY, INK, INK), "memory-dark.svg": memory(INK, SKY, SKY),
             "openhands.svg": openhands()}
 
 

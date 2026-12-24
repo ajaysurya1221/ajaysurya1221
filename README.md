@@ -15,7 +15,7 @@ LangGraph, retrieval, agent evaluation, Mistral&nbsp;7B. Open to senior applied 
 
 I built ARCI to run the old and new version of an AI agent on the same tasks and give one of three answers: **ship**, **stop** or **not enough evidence yet** (PASS, BLOCK or INCONCLUSIVE in the tool). It is open source: Python, Apache-2.0, on PyPI and as a GitHub Action.
 
-The stop sign is a real result. I replaced a bigger model with a smaller one in an example order-support agent with made-up orders, and tested both on one laptop: 24 tasks, each under four conditions, such as a tool timing out. The bigger one passed all 96 checks, the smaller one 70. **ARCI said stop after one round.** 24 of the 26 failures were in jobs that check stock and add a note.
+The stop sign is a real result. On one laptop I replaced a bigger model with a smaller one in an example order-support agent with made-up orders: 24 tasks, each under four conditions, such as a tool timing out. **ARCI said stop after one round.** 24 of the 26 failures were in jobs that check stock and add a note.
 
 In that round, one wrong tool call ended the task. In a follow-up, both models could see their own tool errors, and the answer was not enough evidence yet.
 
@@ -23,11 +23,14 @@ In that round, one wrong tool call ended the task. In a follow-up, both models c
 
 ## What I built at work
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/memory-dark.svg">
+  <img src="assets/memory-light.svg" alt="A question to a regulatory assistant: which of those sites had earlier findings? Its last answer names some sites, its memory keeps which ones, and its lookup reads their past. The squares are an illustration." width="100%">
+</picture>
+
+To answer that, a regulatory assistant has to remember the sites from its last answer, then look up their histories. The squares are only an illustration.
+
 **Redica Systems** · Data Engineer II (MLE)
-
-> “Which of those sites had earlier findings?”
-
-To answer that, a regulatory assistant has to remember the sites from its last answer, then look up their histories.
 
 - **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** I worked on that memory, and on the MCP tools it used to search documents, query Neo4j and turn questions into SQL. Built with LangGraph, Python and FastAPI.
 - **OCR on AWS.** I owned the OCR engineering. I served PaddleOCR-VL-1.6 with vLLM and kept large documents within memory limits.
@@ -47,16 +50,18 @@ Each square is one issue, sorted by result within each run, and the bright ones 
 
 ## My work in other projects
 
-- **Pydantic AI.** I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. The [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
-- **τ²-Bench.** I [tested a weaker scoring rule](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074) that let an agent pass after buying too much data. The author [reproduced the result and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107) to the pull request, which is still open.
-- **Microsoft Waza.** I [proposed release-policy tests](https://github.com/microsoft/waza/pull/1577) that tell an exact tie at the allowed loss from a result just outside it. The pull request is open.
+- **Pydantic AI, merged.** I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. The [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
+- **τ²-Bench, open.** I [tested a weaker scoring rule](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074) that let an agent pass after buying too much data. The author [reproduced the result and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107) to the pull request, which is still open.
+- **Microsoft Waza, open.** I [proposed release-policy tests](https://github.com/microsoft/waza/pull/1577) that tell an exact tie at the allowed loss from a result just outside it. The pull request is open.
 
 ## More open source
 
-- **[Actseal](https://github.com/ajaysurya1221/actseal)** measures how often a policy accepts actions, and how often those actions disagree with the labels.
-- **[Dorian](https://github.com/ajaysurya1221/dorian)** turns claims about code into checks and runs them again after a change.
-- **[Frontier Scout](https://github.com/ajaysurya1221/frontier-scout)** checks whether an agent’s pull request stayed within its declared scope.
-- **[Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph)** evaluates supplied evidence against an acceptance policy.
+| Tool | What it does |
+|---|---|
+| **[Actseal](https://github.com/ajaysurya1221/actseal)** | Measures how often a policy accepts actions, and how often those actions disagree with the labels. |
+| **[Dorian](https://github.com/ajaysurya1221/dorian)** | Turns claims about code into checks and runs them again after a change. |
+| **[Frontier Scout](https://github.com/ajaysurya1221/frontier-scout)** | Checks whether an agent’s pull request stayed within its declared scope. |
+| **[Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph)** | Evaluates supplied evidence against an acceptance policy. |
 
 [Recorded demos and diagrams](showcase/README.md)
 
