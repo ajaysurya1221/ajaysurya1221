@@ -40,8 +40,9 @@ const bend = (e, B) => Math.sign(e) * rad(Math.abs(e) <= 1 ? B * Math.abs(e) : B
 // line: [[share of all rounds, evidence], ...]. misses: which of its points were a lost task.
 // box: [top, bottom], where the light fades out so that it never meets the edge of the picture.
 // runs: more than one line from the same start, each with its own misses and answer.
+// fall and floor: how fast the colour fades with each round away from the answer, and what always stays.
 // move: {wait, grow} in seconds draws it once. Without it, and with reduced motion, the picture is finished.
-export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, runs = [{line, misses, answer}], id, box, thick = 6, dot = 5}, t, move) {
+export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, runs = [{line, misses, answer}], id, box, thick = 6, dot = 5, fall = .55, floor = .14}, t, move) {
   const at = (r, a) => [x + r * Math.cos(a), y - r * Math.sin(a)], p = q => q.map(n).join(" ");
   const radius = k => R * Math.sqrt(k / rings);
   const ended = run => Math.ceil(run.line.at(-1)[0] * rings - 1e-9);     // the ring in which a line ended
@@ -67,7 +68,7 @@ export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, ru
     let colour = "";
     for (const [k0, k1] of shells) {
       const r0 = radius(k0), r1 = radius(k1), away = won && Math.max(0, k0 / step + 1 - Math.ceil(decided / step), (Math.ceil(decided / step) - k0 / step - 1) * .7);
-      const strength = won ? Math.max(.14, Math.exp(-away * .55)) : t.rest;
+      const strength = won ? Math.max(floor, Math.exp(-away * fall)) : t.rest;
       defs += `<radialGradient id="${name}${k1}" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(r1)}"><stop offset="${n(100 * r0 / r1)}%" stop-color="${colours[0]}" stop-opacity="${won ? .45 : .2}"/>` +
         `<stop offset="${n(100 * (r0 + (r1 - r0) * .5) / r1)}%" stop-color="${colours[1]}" stop-opacity="${won ? .95 : .75}"/><stop offset="100%" stop-color="${colours[2]}"/></radialGradient>`;
       colour += `<path fill="url(#${name}${k1})" opacity="${strength.toFixed(2)}" d="${sector(r0, r1, a, rad(88) * side)}"/>`;
@@ -112,15 +113,11 @@ export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, ru
   };
 }
 
-export const mark = (x, y, scale, t) => `<g transform="translate(${n(x)} ${n(y)}) scale(${scale})" fill="none" stroke="${t.ink}" stroke-width="2.6" stroke-linecap="round">` +
-  `<path stroke-width="1.3" stroke-dasharray=".1 3" opacity=".75" d="M4 14 31 5M4 14l27 9"/><path d="M4 14c10 0 14-1 21-11"/>` +
-  `<circle cx="4" cy="14" r="2.6" fill="${t.ink}" stroke="none"/><circle cx="25.4" cy="3.6" r="3.6" fill="${t.ship}" stroke="none"/></g>`;
-
-// One picture, two sets of type. A page shows a picture about 850 px wide on a desk and 300 px on a phone, and type
+// One picture, two sets of type. A page shows a wide picture at about 830 px on a desk and 300 px on a phone, and type
 // drawn once is either too loud on the one or too small on the other. The width here is that of the picture itself.
 export const type = (desk, phone) => `<g class="desk">${desk}</g><g class="phone">${phone}</g>`;
-const sizes = "<style>.phone{display:none}@media (max-width:540px){.phone{display:inline}.desk{display:none}}</style>";
+const sizes = phone => `<style>.phone{display:none}@media (max-width:${phone}px){.phone{display:inline}.desk{display:none}}</style>`;
 
-export const svg = (width, height, title, {defs = "", css = "", body}) =>
+export const svg = (width, height, title, {defs = "", css = "", body, phone = 540}) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="t"><title id="t">${title}</title>` +
-  sizes + (css && `<style>@media (prefers-reduced-motion:no-preference){${css}}</style>`) + (defs && `<defs>${defs}</defs>`) + body + "</svg>\n";
+  sizes(phone) + (css && `<style>@media (prefers-reduced-motion:no-preference){${css}}</style>`) + (defs && `<defs>${defs}</defs>`) + body + "</svg>\n";

@@ -46,33 +46,30 @@ const line = (checks, most) => ({line:evidence(checks).map(([ship, stop], i) => 
   misses:[...checks].flatMap((c, i) => c === "-" ? [i + 1] : [])});
 const css = (picture, at) => picture.css + `.say{animation:say .5s ease-out ${at}s both}@keyframes say{from{opacity:.68}to{opacity:1}}`;
 
-// Type on a desk, where 1200 units are about 850 px: one size for figures, one for labels and one for small words.
-// GitHub sets its own headings at 21 px and its text at 14 px, so 26 units, about 18 px, stay below a heading.
+// Type on a desk, where 1200 units are about 830 px: one size for figures, one for labels and one for small words.
 const figure = (words, x, y, fill) => text(words, x, y, 52, {fill, track:-.035});
 const label = (words, x, y, fill, more) => text(words, x, y, 26, {fill, weight:650, track:-.012, ...more});
 const small = (words, x, y, fill, more) => text(words, x, y, 24, {fill, track:-.006, ...more});
-// On a phone 1200 units are about 300 px, so 47 units are 12 px.
-const strong = (words, x, y, fill, more) => text(words, x, y, 47, {fill, weight:650, track:-.02, ...more});
-const quiet = (words, x, y, fill, more) => text(words, x, y, 47, {fill, track:-.02, ...more});
 
-// The banner: both answers of ARCI, drawn round by round, because it only answers at the end of a round. It has its own background, for readers who turned motion off.
-// animate.mjs makes the moving one from it.
-const NAME = "Ajay Surya Senthilrajan", ROLE = "Applied AI engineer, Bengaluru", DOES = ["I build AI agents, and the tools", "that tell you when they get worse."];
+// The banner: both answers of ARCI, drawn round by round, because it only answers at the end of a round. A ring is two
+// rounds, and it has colour only where a test was decided. Red dots are lost checks. GitHub shows the name beside it.
+// It has its own background, for readers who turned motion off. animate.mjs makes the moving one from it.
+const DOES = ["I build AI agents, and the tools", "that tell you when they get worse."];
 const rounds = ({line, misses}) => ({line:line.filter((_, i) => i % 16 === 0), misses:line.flatMap((_, i) => i && i % 16 === 0 && misses.some(check => check > i - 16 && check <= i) ? [i / 16] : [])});
 const RUNS = [{...rounds(line(COPY, 160)), answer:"ship"}, {...rounds(line(BROKEN, 160)), answer:"stop"}];
 const banner = (height, t, place, words) => {
-  const {css, ...picture} = scene({rings:5, id:"p", box:[0, height], runs:RUNS, ...place}, t, {wait:0, grow:0});
-  return svg(1200, height, `${NAME}. ${ROLE}. ${DOES.join(" ")} Two real tests. Nothing changed: ship after 6 rounds. 3 of 16 tasks broken: stop after 10 rounds.`,
+  const {css, ...picture} = scene({rings:5, id:"p", box:[0, height], runs:RUNS, fall:9, floor:0, ...place}, t, {wait:0, grow:0});
+  return svg(1200, height, `${DOES.join(" ")} Two real tests. Nothing changed: ship after 6 rounds. 3 of 16 tasks broken: stop after 10 rounds.`,
     {defs:picture.defs, body:`<path fill="${t.page}" d="M0 0h1200v${height}H0z"/>` + picture.body + words(picture.ends)});
 };
-const poster = t => banner(500, t, {x:12, y:262, R:1140, B:8.2, thick:6.5, dot:4.8}, ([[, y]]) =>
-  text(NAME, 1, 58, 33, {fill:t.ink, weight:650, track:-.015}) + small(ROLE, 2, 94, t.soft) + DOES.map((words, i) => text(words, 1, 414 + i * 52, 41, {fill:t.ink, track:-.022})).join("") +
-  label("Ship after 6 rounds", 1126, y + 60, t.shipWord, {anchor:"end"}) + small("nothing changed", 1126, y + 93, t.soft, {anchor:"end"}) +
-  label("Stop after 10 rounds", 1126, 296, t.stopWord, {anchor:"end"}) + small("3 of 16 tasks broken", 1126, 329, t.soft, {anchor:"end"}));
-const posterPhone = t => banner(880, t, {x:16, y:420, R:1120, B:12, thick:9, dot:7}, ([[, y]]) =>
-  text(NAME, 0, 78, 84, {fill:t.ink, track:-.04}) + text(ROLE, 4, 140, 46, {fill:t.ink, track:-.02}) + DOES.map((words, i) => text(words, 2, 756 + i * 76, 64, {fill:t.ink})).join("") +
-  text("Ship", 1104, y + 70, 54, {fill:t.shipWord, weight:650, anchor:"end", track:-.02}) + quiet("nothing changed", 1104, y + 118, t.soft, {anchor:"end"}) +
-  text("Stop", 1104, 430, 54, {fill:t.stopWord, weight:650, anchor:"end", track:-.02}) + quiet("3 tasks broken", 1104, 478, t.soft, {anchor:"end"}));
+const poster = t => banner(260, t, {x:636, y:130, R:376, B:11.5, thick:4.6, dot:3.8}, ends =>
+  DOES.map((words, i) => text(words, 1, 118 + i * 50, 40, {fill:t.ink, track:-.024})).join("") +
+  [["Ship", "nothing changed", t.shipWord, 17], ["Stop", "3 tasks broken", t.stopWord, -1]].map(([says, why, tone, down], i) =>
+    label(says, ends[i][0] + 26, ends[i][1] + down, tone) + small(why, ends[i][0] + 26, ends[i][1] + down + 29, t.soft)).join(""));
+const posterPhone = t => banner(700, t, {x:14, y:446, R:800, B:12, thick:8, dot:6.5, box:[190, 700]}, ends =>
+  DOES.map((words, i) => text(words, 2, 62 + i * 78, 66, {fill:t.ink, track:-.03})).join("") +
+  [["Ship", "nothing changed", t.shipWord, 30], ["Stop", "3 tasks broken", t.stopWord, 6]].map(([says, why, tone, down], i) =>
+    text(says, ends[i][0] + 48, ends[i][1] + down, 50, {fill:tone, weight:650, track:-.02}) + text(why, ends[i][0] + 48, ends[i][1] + down + 50, 44, {fill:t.soft, track:-.02})).join(""));
 
 // One real result of ARCI.
 function arci(t) {
@@ -90,57 +87,44 @@ function arci(t) {
   return svg(1200, 500, "One real test. The bigger model passed 96 of 96 checks, the smaller one 70 of 96. ARCI says stop.", {...picture, css:css(picture, 3.05), body});
 }
 
+// The three pictures below are small and stand in a column of text, so their type is as big as that text. Two units are one pixel.
+const TEXT = 31, TRACK = -.008;
+const cell = (x, y, wide, t, guess) => `<rect x="${x.toFixed(1)}" y="${y}" width="${wide.toFixed(1)}" height="48" rx="7" stroke="${t.ship}" stroke-width="2.4" ${guess ? 'fill="none" stroke-dasharray="6 5.2"' : `fill="${t.ship}" fill-opacity=".12"`}/>`;
+
 // Nothing had changed in any of these tests, and one run still showed a gap.
 function gaps(t) {
-  const left = 14, step = 40, zero = 262, point = 4.4, end = left + 27 * step, tone = gap => gap / 16 <= -.1 ? t.stop : gap / 16 >= .1 ? t.ship : t.ink;
-  const rim = side => `<path fill="none" stroke="${t.ink}" stroke-opacity=".8" stroke-width="2.9" stroke-linecap="round" stroke-dasharray=".1 10.4" d="M${left - 10} ${zero - side * 10 * point}H${end + 24}"/>`;
+  const left = 16, step = 32, zero = 132, point = 3.1, end = left + 27 * step, tone = gap => gap / 16 <= -.1 ? t.stop : gap / 16 >= .1 ? t.ship : t.ink;
+  const rim = side => `<path fill="none" stroke="${t.ink}" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 9" d="M4 ${zero - side * 10 * point}H${end + 14}"/>`;
+  const level = `<path stroke="${t.ink}" stroke-opacity=".4" stroke-width="1.6" d="M4 ${zero}H${end + 14}"/>`;
   const stems = GAPS.map((gap, i) => {
     const x = left + i * step, y = +(zero - gap * 6.25 * point).toFixed(1);
-    return (gap ? `<path stroke="${tone(gap)}" stroke-width="6.5" stroke-linecap="round" d="M${x} ${zero}V${y}"/>` : "") + `<circle cx="${x}" cy="${y}" r="8.5" fill="${tone(gap)}"/>`;
+    return (gap ? `<path stroke="${tone(gap)}" stroke-width="4.6" stroke-linecap="round" d="M${x} ${zero}V${y}"/>` : "") + `<circle cx="${x}" cy="${y}" r="7" fill="${tone(gap)}"/>`;
   }).join("");
-  const body = `<path stroke="${t.ink}" stroke-opacity=".5" stroke-width="2" d="M${left - 10} ${zero}H${end + 24}"/>` + rim(1) + rim(-1) + stems;
-  const rest = GAPS.length - WORSE - BETTER, apart = WORSE + BETTER, middle = left + (WORSE + 6) * step, last = left + (GAPS.length - BETTER) * step;
-  const desk = label(`Nothing had changed, yet ${apart} of ${GAPS.length} tests moved by 10 points or more`, 2, 40, t.ink) + small("The gap in score after one run, against an identical copy", 2, 73, t.soft) +
-    label(`${WORSE} looked worse`, left + 3.75 * step, 362, t.stopWord) + small(`${rest} within 10 points`, middle, 362, t.soft, {anchor:"middle"}) + label(`${BETTER} looked better`, last + 5, 176, t.shipWord, {anchor:"start"}) +
-    [["+10", 1], ["0", 0], ["-10", -1]].map(([words, side]) => small(words, 1198, zero - side * 10 * point + 8, t.soft, {anchor:"end"})).join("");
-  const phone = strong(`Nothing changed, yet ${apart} of ${GAPS.length} tests moved`, 2, 42, t.ink) + quiet("The gap in score after one run", 2, 98, t.soft) +
-    strong(`${WORSE} looked worse`, left + 3.75 * step, 378, t.stopWord) + quiet(`${rest} within 10`, middle, 378, t.soft) + strong(`${BETTER} looked better`, end - 14, 150, t.shipWord, {anchor:"end"}) +
-    [["+10", 1], ["-10", -1]].map(([words, side]) => quiet(words, 1200, zero - side * 10 * point + 16, t.soft, {anchor:"end"})).join("");
-  return svg(1200, 430, `Nothing had changed in 28 tests. After one run, ${WORSE} looked worse by 10 points or more, ${BETTER} looked better and ${rest} stayed within 10 points.`, {body:body + type(desk, phone)});
+  const rest = GAPS.length - WORSE - BETTER, middle = left + (WORSE + 5.8) * step, worse = left + 3.6 * step, better = left + 24.5 * step;
+  const words = (size, low, wide) => text(`${WORSE} looked worse`, worse, low, size, {fill:t.stopWord, weight:650, track:-.01}) + text(wide ? `${rest} within 10 points` : `${rest} within 10`, middle + (wide ? 20 : 60), low, size, {fill:t.soft, track:-.006}) +
+    text(`${BETTER} looked better`, better, wide ? 76 : 70, size, {fill:t.shipWord, weight:650, track:-.01, anchor:"end"}) + [["+10", 1], ["-10", -1], ...wide ? [["0", 0]] : []].map(([label, side]) => text(label, 960, zero - side * 10 * point + size * .35, size, {fill:t.soft, track:-.006, anchor:"end"})).join("");
+  return svg(960, 244, `Nothing had changed in 28 tests. After one run, ${WORSE} looked worse by 10 points or more, ${BETTER} looked better and ${rest} stayed within 10 points.`, {body:rim(1) + rim(-1) + level + stems + type(words(28, 210, true), words(38, 218, false)), phone:400});
 }
 
-// What the OCR model returns, and what I added to it. The sentence is an example.
+// The box that the OCR model returns, and in it the ones that I added. The sentence is an example.
 function boxes(t) {
-  const size = 51, track = -.02, gap = 25, pad = 8, high = 62, lines = [["Room", "4", "was", "cleaned"], ["on", "Monday", "at", "noon"]], missed = "at";
-  const block = (x, each) => lines.map((words, i) => {
-    const y = 184 + i * 86;
-    let at = x + 22;
-    return words.map(word => {
-      const w = width(word, size, {track}), drawn = (each ? `<rect x="${(at - pad).toFixed(1)}" y="${y - 48}" width="${(w + 2 * pad).toFixed(1)}" height="${high}" rx="6" stroke="${t.ship}" stroke-width="3" ${word === missed ? 'fill="none" stroke-dasharray="7 6"' : `fill="${t.ship}" fill-opacity=".14"`}/>` : "") + text(word, at, y, size, {fill:t.ink, track});
-      at += w + gap;
-      return drawn;
-    }).join("");
-  }).join("");
-  const right = 646, region = `<rect x="2" y="122" width="541" height="174" rx="8" fill="none" stroke="${t.ink}" stroke-opacity=".6" stroke-width="3"/>`;
-  const where = right + 22 + ["on", "Monday"].reduce((x, word) => x + width(word, size, {track}) + gap, 0) + width(missed, size, {track}) / 2;
-  const desk = label("The model gives", 2, 40, t.ink) + small("one box for the whole text", 2, 73, t.soft) + label("What I added", right + 14, 40, t.ink) + small("a box for each word", right + 14, 73, t.soft) +
-    small("not detected, so placed in the gap", where, 324, t.soft, {anchor:"middle"});
-  const phone = strong("The model gives", 2, 42, t.ink) + quiet("one box", 2, 96, t.soft) + strong("What I added", right + 14, 42, t.ink) + quiet("a box for each word", right + 14, 96, t.soft) + quiet("placed in the gap", where, 340, t.soft, {anchor:"middle"});
-  return svg(1200, 354, "PaddleOCR-VL gives one box for a whole text. I added a box for each word.", {body:region + block(0, false) + block(right, true) + type(desk, phone)});
+  const missed = "at";
+  let x = 18, body = "";
+  for (const word of ["Room", "4", "was", "cleaned", "on", "Monday", missed, "noon"]) {
+    const wide = width(word, TEXT, {track:TRACK}) + 16;
+    body += cell(x, 16, wide, t, word === missed) + text(word, x + 8, 50, TEXT, {fill:t.ink, track:TRACK});
+    x += wide + 10;
+  }
+  const all = Math.ceil(x + 8);
+  return svg(all, 80, "PaddleOCR-VL gives one box for a whole text. I added a box for each word.", {body:`<rect x="2" y="2" width="${all - 4}" height="76" rx="12" fill="none" stroke="${t.ink}" stroke-opacity=".45" stroke-width="2.4"/>` + body});
 }
 
-// What the regulatory assistant had to remember: which sites, so that it can find their earlier findings. An illustration.
+// What the regulatory assistant has to remember: which sites the question means. An illustration.
 function memory(t) {
-  const site = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${t.ink}"/>`;
-  const past = (x, y, r, gap) => `<path d="M${x} ${y}v${2 * gap}" stroke="${t.ink}" stroke-opacity=".5" stroke-width="3"/>` + [1, 2].map(i => `<circle cx="${x}" cy="${y + i * gap}" r="${r}" fill="${t.ship}"/>`).join("");
-  const arrow = (x, y, length, arm, thick) => `<path d="M${x} ${y}h${length}m${-arm} ${-arm}l${arm} ${arm}l${-arm} ${arm}" fill="none" stroke="${t.ink}" stroke-width="${thick}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const steps = [["Its last answer", "named four sites"], ["Its memory", "keeps those four"], ["Its lookup", "finds their history"]];
-  const column = (i, wide, y, r, dx, small, gap) => [0, 1, 2, 3].map(k => i * wide + r + 2 + k * dx).map(x => (i < 2 ? "" : past(x, y, small, gap)) + site(x, y, r)).join("");
-  const desk = text("“Which of those sites had earlier findings?”", 0, 44, 34, {fill:t.ink, track:-.016}) + steps.map(([name, does], i) => label(name, 2 + i * 490, 124, t.ink) + small(does, 2 + i * 490, 157, t.soft) +
-    column(i, 490, 206, 12, 40, 8, 36) + (i < 2 ? arrow(i * 490 + 184, 206, 262, 10, 3.7) : "")).join("");
-  const phone = text("“Which of those sites had earlier findings?”", 0, 48, 55, {fill:t.ink, track:-.04}) + steps.map(([name, does], i) => strong(name, 2 + i * 408, 122, t.ink) + quiet(does, 2 + i * 408, 174, t.soft) +
-    column(i, 408, 216, 14, 52, 10, 36) + (i < 2 ? arrow(i * 408 + 216, 216, 140, 14, 5) : "")).join("");
-  return svg(1200, 306, "A question to a regulatory assistant, and what it has to remember to answer it", {body:type(desk, phone)});
+  const say = (words, x) => [text(words, x, 40, TEXT, {fill:t.ink, track:TRACK}), x + width(words, TEXT, {track:TRACK})];
+  const [before, a] = say("“Which of", 2), [sites, b] = say("those sites", a + 22), wide = b + 98 - (a + 10), [after, end] = say("had earlier findings?”", a + 10 + wide + 12);
+  return svg(Math.ceil(end + 4), 60, "A question to a regulatory assistant. Its memory still holds the four sites that the question means.",
+    {body:cell(a + 10, 6, wide, t) + before + sites + after + [0, 1, 2, 3].map(i => `<circle cx="${(b + 25 + i * 20).toFixed(1)}" cy="30" r="6.8" fill="${t.ship}"/>`).join("")});
 }
 
 // 500 issues in two public runs, one dot each.
