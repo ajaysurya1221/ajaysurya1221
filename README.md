@@ -27,8 +27,10 @@ In that round, one wrong tool call ended the task. In a follow-up, both models c
 
 **Redica Systems** · Data Engineer II (MLE)
 
-- **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** I worked on its memory between questions, and on the MCP tools it used to search documents, query Neo4j and turn questions into SQL. Built with LangGraph, Python and FastAPI.
-- **OCR on AWS.** I owned the OCR engineering. I served PaddleOCR-VL-1.6 with vLLM and kept large documents within memory limits.
+- **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** A live LangGraph assistant on Claude that answers questions across documents, a Neo4j graph and SQL. I built its memory between questions, and the MCP tools it uses to search documents and turn questions into Cypher or SQL.
+- **Checks on queries and answers.** Each generated query is parsed and given a row limit before it runs. A Claude verifier then checks the answer against its evidence. If evidence is missing, the assistant declines to answer.
+- **Hybrid retrieval.** I combined Pinecone and BM25 results, then reranked them with a cross-encoder.
+- **OCR on AWS.** I owned the OCR engineering and served PaddleOCR-VL-1.6 with vLLM.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/memory-dark.svg">
@@ -37,10 +39,11 @@ In that round, one wrong tool call ended the task. In a follow-up, both models c
 
 <sub>What the assistant has to remember between two questions. The dots are only an illustration.</sub>
 
-**Zolvit** · Software Engineer, ML
+**Zolvit (formerly Vakilsearch)** · Software Engineer, ML
 
-- **[Legal search](showcase/EVIDENCE.md#mistral-7b-for-legal-search-and-question-answering).** I combined keyword search with embeddings, then reranked the cases with a cross-encoder.
-- **Mistral 7B.** I adapted it for legal search and question answering, through continued pre-training and fine-tuning.
+- **[Mistral 7B](showcase/EVIDENCE.md#mistral-7b-for-customer-questions).** I continued its pre-training on Indian legal text, then fine-tuned it with LoRA to answer live customer questions on GST, trademarks and other IP.
+- **[Legal search](showcase/EVIDENCE.md#search-over-indian-court-judgments).** I combined keyword search with embeddings to search Indian court judgments. Layout models could not split the judgments into paragraphs reliably, so I converted the PDFs to HTML and took the paragraphs from there.
+- **[Chatbots and document models](showcase/EVIDENCE.md#chatbots-and-document-models).** A question-answering chatbot cut backend staff’s workload by about 60%. I also built LLM support bots for six services.
 
 ## OpenHands resolved 37 more issues. Where did they come from?
 

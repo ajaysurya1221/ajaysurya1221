@@ -29,21 +29,54 @@ I built [ARCI Compare](https://arcievals.com/compare/) to inspect saved results 
 
 **Redica Systems · Data Engineer II (MLE)**
 
-I helped build a LangGraph assistant for regulatory questions. A follow-up like “Which of those sites had earlier findings?” depends on the sites mentioned in the previous answer. I worked on keeping that context in Python and FastAPI and on making retrieval available through Model Context Protocol (MCP) tools.
+This is a live LangGraph assistant on Claude that answers regulatory questions. I built its retrieval tools, its memory, and the checks on its queries and answers, in Python and FastAPI.
 
-| What the question needs | How the assistant retrieves it |
+**One tool for each source.** The assistant reaches its data through Model Context Protocol (MCP) tools.
+
+| What the question needs | What the tool does |
 | --- | --- |
-| The wording of a finding | Search regulatory documents for relevant passages |
-| Connections between entities | Query the Neo4j graph with Cypher |
-| Facts in structured records | Translate the question into SQL |
+| The wording of a finding | Filters documents by metadata, merges Pinecone and BM25 results with reciprocal rank fusion, then reranks them with a cross-encoder |
+| Connections between entities | Turns the question into Cypher and queries the Neo4j graph |
+| Facts in structured records | Turns the question into SQL |
 
-I also owned OCR engineering on AWS. I selected the model and sized the instances, served PaddleOCR-VL-1.6 with vLLM and processed documents on CPUs. To keep large files within memory limits, I batched pages, saved intermediate results to disk and limited concurrent work. Page checks, retries and review flags helped catch unreliable output.
+**Memory between questions.** A follow-up like “Which of those sites had earlier findings?” depends on the sites mentioned in the previous answer. LangGraph keeps that state in a Postgres checkpointer.
 
-## Mistral 7B for legal search and question answering
+**Checks before a query runs.** Each generated SQL or Cypher query is parsed and given a row limit. If a query fails, the assistant can correct it and try again, up to a fixed limit.
+
+**Checks before an answer goes out.** A Claude verifier checks each claim against the IDs of the evidence it rests on. If evidence is missing, the assistant declines to answer.
+
+I also researched model gateways for the team. The design sends Claude calls through Bifrost, with one OpenTelemetry trace for each request, from LangGraph to every tool.
+
+I owned OCR engineering on AWS too. I served PaddleOCR-VL-1.6 with vLLM, kept large files within memory limits and flagged unreliable pages for review.
+
+<a id="mistral-7b-for-legal-search-and-question-answering"></a>
+
+## Mistral 7B for customer questions
 
 **Zolvit (formerly Vakilsearch) · Software Engineer, ML**
 
-I adapted Mistral 7B through continued pre-training and fine-tuning. For legal search, I combined keyword matches with Sentence-Transformers embeddings to find cases even when the wording differed. A cross-encoder reranked the candidates against the query.
+I adapted Mistral 7B in two steps, both with LoRA. First came continued pre-training on Indian legal text, then supervised fine-tuning on questions and answers. It went live, answering customer questions on GST, trademarks and other IP.
+
+## Search over Indian court judgments
+
+**Zolvit (formerly Vakilsearch) · Software Engineer, ML**
+
+I combined Elasticsearch keyword matches with Sentence-Transformers embeddings in Pinecone, to find relevant cases even when the wording differed.
+
+The hard part was splitting judgments into paragraphs, because their layout changes by state and by year. I tried LayoutLM, merged Tesseract boxes and a Longformer trained to tag paragraph boundaries. None was accurate enough. Converting the PDFs to HTML gave clean paragraph tags, so I automated the conversion and took the paragraphs from there.
+
+## Chatbots and document models
+
+**Zolvit (formerly Vakilsearch) · Software Engineer, ML**
+
+| What I built | What it did |
+| --- | --- |
+| Question-answering chatbot | Cut backend staff’s workload by about 60% |
+| LLM support bots | Went live for six services |
+| Field extraction | Read details such as the petitioner and respondent from the first page of a judgment, using RoBERTa |
+| Summaries | Condensed judgments of up to 30 pages, in chunks, using Longformer |
+| Address-proof classifier | Reached 90% accuracy |
+| Text recognition, during my internship | Read text in more than 15 types of image at 95–97% accuracy, using CNN and LSTM models served with FastAPI |
 
 ## An open-source agent you can inspect
 
@@ -72,4 +105,4 @@ The traces also caught a bug in the test setup. In an early run the tool definit
 
 [Recorded ARCI and Actseal demos](README.md) use separate simulated examples. Employer code and customer data stay private.
 
-Updated 24 December 2026.
+Updated 25 December 2026.
