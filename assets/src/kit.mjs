@@ -103,6 +103,11 @@ export const mark = (x, y, scale, t) => `<g transform="translate(${n(x)} ${n(y)}
   `<path stroke-width="1.3" stroke-dasharray=".1 3" opacity=".75" d="M4 14 31 5M4 14l27 9"/><path d="M4 14c10 0 14-1 21-11"/>` +
   `<circle cx="4" cy="14" r="2.6" fill="${t.ink}" stroke="none"/><circle cx="25.4" cy="3.6" r="3.6" fill="${t.ship}" stroke="none"/></g>`;
 
+// One picture, two sets of type. A page shows a picture about 850 px wide on a desk and 300 px on a phone, and type
+// drawn once is either too loud on the one or too small on the other. The width here is that of the picture itself.
+export const type = (desk, phone) => `<g class="desk">${desk}</g><g class="phone">${phone}</g>`;
+const sizes = "<style>.phone{display:none}@media (max-width:540px){.phone{display:inline}.desk{display:none}}</style>";
+
 export const svg = (width, height, title, {defs = "", css = "", body}) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="t"><title id="t">${title}</title>` +
-  (css && `<style>@media (prefers-reduced-motion:no-preference){${css}}</style>`) + (defs && `<defs>${defs}</defs>`) + body + "</svg>\n";
+  sizes + (css && `<style>@media (prefers-reduced-motion:no-preference){${css}}</style>`) + (defs && `<defs>${defs}</defs>`) + body + "</svg>\n";
