@@ -1,7 +1,7 @@
-// Turns the finished poster into assets/poster-*.gif, and into assets/poster-phone-*.gif with the type for phones.
+// Turns the finished posters, assets/poster-*.svg and assets/poster-phone-*.svg, into GIFs with the same names.
 //   node assets/src/animate.mjs        needs Chrome; set CHROME to its path if it is not found
-// Nothing is redrawn: each frame is poster-*.svg with its line, lost checks and end marker moved in time.
-// The first frame is the finished picture. Then the 480 checks run once more, and the picture rests.
+// Nothing is redrawn: each frame is the poster with its lines, lost checks, end markers and colour moved in time.
+// The first frame is the finished picture. Then both tests run once more, round by round, and the picture rests.
 import {spawn} from "node:child_process";
 import {existsSync, mkdtempSync, readFileSync, writeFileSync} from "node:fs";
 import {createServer} from "node:http";
@@ -15,42 +15,50 @@ if (!chrome) throw Error("Set CHROME to the path of Chrome");
 
 // Runs in the page, where the browser draws the frames.
 async function animate({source, page, exact, phone, W, H}) {
-  const STEP = 3, FADE = .6, RUN = 3.6, LAND = .6, REST = [220, 420];      // STEP and REST in 1/100 s, the others in seconds
+  const STEP = 3, FADE = .6, RUN = 4.8, LAND = .7, REST = [260, 460];      // STEP and REST in 1/100 s, the others in seconds
+  const DIM = .3, LEVELS = 3;                                              // colour before an answer, and the steps in which it comes
   const doc = new DOMParser().parseFromString(source, "image/svg+xml"), find = q => doc.querySelector(q);
   doc.querySelectorAll("style").forEach(style => style.remove());          // the still picture, without its own animation
-  find(phone ? ".desk" : ".phone").remove();                               // and with one set of type
-  const line = find(".pline"), dots = [...doc.querySelectorAll(".pdots circle")], end = find(".pend");
-  const points = line.getAttribute("d").slice(1).split("L").map(p => p.split(" ").map(Number));
-  const steps = points.map((p, i) => i ? Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0);
-  const total = steps.reduce((a, b) => a + b), last = points.at(-1);
-  let sum = 0;
-  const share = steps.map(s => (sum += s) / total);
-  const at = p => {
-    const i = Math.max(1, share.findIndex(s => s >= p - 1e-9)), k = (p - share[i - 1]) / (share[i] - share[i - 1] || 1);
-    return [0, 1].map(a => points[i - 1][a] + (points[i][a] - points[i - 1][a]) * k);
-  };
-  const arrives = dots.map(dot => share[points.findIndex(p => Math.abs(p[0] - dot.getAttribute("cx")) < .06 && Math.abs(p[1] - dot.getAttribute("cy")) < .06)]);
-  if (arrives.some(a => a === undefined)) throw Error("A lost check is not on the line");
-  const ghost = line.cloneNode();
-  line.before(ghost);
+  const colour = [...doc.querySelectorAll(".pwon")];                       // green, then red, in the order of the tests
+  const tests = ["p", "p1"].map((id, k) => {
+    const line = find(`.${id}line`), dots = [...doc.querySelectorAll(`.${id}dots circle`)], end = find(`.${id}end`);
+    const points = line.getAttribute("d").slice(1).split("L").map(p => p.split(" ").map(Number));      // the start, then one point per round
+    const steps = points.map((p, i) => i ? Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0), total = steps.reduce((a, b) => a + b);
+    let sum = 0;
+    const share = steps.map(s => (sum += s) / total);
+    const arrives = dots.map(dot => points.findIndex(p => Math.abs(p[0] - dot.getAttribute("cx")) < .06 && Math.abs(p[1] - dot.getAttribute("cy")) < .06));
+    if (arrives.includes(-1)) throw Error("A lost check is not on the line");
+    const ghost = line.cloneNode();
+    line.before(ghost);
+    const between = (list, check) => { const i = Math.min(Math.floor(check), list.length - 2); return [list[i], list[i + 1], check - i]; };
+    return {line, dots, end, ghost, arrives, checks:points.length - 1, last:points.at(-1), light:colour[k],
+      at:check => { const [a, b, f] = between(points, check); return a.map((v, i) => v + (b[i] - v) * f); },
+      drawn:check => { const [a, b, f] = between(share, check); return a + (b - a) * f; }};
+  });
+  const most = Math.max(...tests.map(test => test.checks));
 
-  // faint: how far the old run has faded. run: how much of the new run is drawn. land: how far the marker has opened.
-  const draw = ({faint, run, land}) => {
-    const old = 1 - .8 * faint, running = run !== null;
+  // faint: how far the old run has faded. check: how many checks of the new run are in. lands: how far each marker has opened.
+  const draw = ({faint, check, lands}) => tests.forEach(({line, dots, end, ghost, arrives, checks, last, light, at, drawn}, k) => {
+    const old = 1 - .8 * faint, running = check !== null, now = Math.min(check ?? 0, checks), land = lands[k];
     ghost.setAttribute("opacity", old);
     line.setAttribute("stroke-dasharray", "1 2");
-    line.setAttribute("stroke-dashoffset", running ? 1 - run : 1);
-    line.setAttribute("opacity", running && run > 0 ? 1 : 0);
-    dots.forEach((dot, i) => dot.setAttribute("opacity", running && run >= arrives[i] ? 1 : old));
-    const [x, y] = running ? at(run) : last, size = running ? .5 + .5 * land : 1 - .5 * faint;
+    line.setAttribute("stroke-dashoffset", running ? 1 - drawn(now) : 1);
+    line.setAttribute("opacity", running && now > 0 ? 1 : 0);
+    dots.forEach((dot, i) => dot.setAttribute("opacity", running && now >= arrives[i] ? 1 : old));
+    const [x, y] = running ? at(now) : last, size = running ? .5 + .5 * land : 1 - .5 * faint;
     end.setAttribute("transform", `translate(${x} ${y}) scale(${size}) translate(${-last[0]} ${-last[1]})`);
-    end.setAttribute("opacity", running ? Math.min(1, run / .02) : 1 - faint);
-  };
+    end.setAttribute("opacity", running ? Math.min(1, now / 2) : 1 - faint);
+    light.setAttribute("opacity", DIM + (1 - DIM) * Math.round((running ? land : 1 - faint) * LEVELS) / LEVELS);
+  });
   const smooth = t => t * t * (3 - 2 * t), out = t => 1 - (1 - t) ** 3, ease = t => .45 * t + .55 * smooth(t);
-  const moments = [{faint:0, run:null, land:1, wait:REST[0]}], count = seconds => Math.round(seconds * 100 / STEP);
-  for (let i = 1, n = count(FADE); i <= n; i++) moments.push({faint:smooth(i / n), run:null, land:0});
-  for (let i = 1, n = count(RUN); i <= n; i++) moments.push({faint:1, run:ease(i / n), land:0});
-  for (let i = 1, n = count(LAND); i <= n; i++) moments.push({faint:1 - i / n, run:1, land:out(i / n)});
+  const count = seconds => Math.round(seconds * 100 / STEP), moments = [{faint:0, check:null, lands:[1, 1], wait:REST[0]}];
+  for (let i = 1, n = count(FADE); i <= n; i++) moments.push({faint:smooth(i / n), check:null, lands:[0, 0]});
+  const since = tests.map(() => 0), land = count(LAND);
+  for (let i = 1, n = count(RUN); i <= n + land; i++) {
+    const check = most * ease(Math.min(1, i / n));
+    const lands = tests.map((test, k) => check >= test.checks - 1e-6 ? out(Math.min(1, since[k]++ / land)) : 0);
+    moments.push({faint:i > n ? 1 - (i - n) / land : 1, check, lands:i === n + land ? [1, 1] : lands});
+  }
   moments.at(-1).wait = REST[1];
 
   const canvas = Object.assign(document.createElement("canvas"), {width:W, height:H}), pen = canvas.getContext("2d", {willReadFrequently:true});
@@ -177,8 +185,8 @@ async function animate({source, page, exact, phone, W, H}) {
   return {gif:new Uint8Array(bytes), frames:moments.length, colours:seen.size};
 }
 
-const jobs = Object.entries(themes).flatMap(([mode, t]) => [{W:1680, H:700}, {W:1080, H:450, phone:true}].map(size => ({...size, name:(size.phone ? "phone-" : "") + mode,
-  source:readFileSync(new URL(`../poster-${mode}.svg`, import.meta.url), "utf8"), page:t.page, exact:[t.ink, t.soft, t.stop]})));
+const jobs = Object.entries(themes).flatMap(([mode, t]) => [{W:1440, H:600}, {W:780, H:572, phone:true}].map(size => ({...size, name:(size.phone ? "phone-" : "") + mode,
+  source:readFileSync(new URL(`../poster-${size.phone ? "phone-" : ""}${mode}.svg`, import.meta.url), "utf8"), page:t.page, exact:[t.ink, t.soft, t.stop, t.ship, t.stopWord, t.shipWord]})));
 let open = jobs.length, browser;
 const server = createServer((request, response) => {
   if (request.method === "GET") {

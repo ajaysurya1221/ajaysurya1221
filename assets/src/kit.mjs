@@ -9,9 +9,9 @@ const n = v => String(Math.round(v * 10) / 10);
 const rad = degrees => degrees * Math.PI / 180;
 
 export const themes = {
-  light:{ink:"#0a2230", soft:"#4d6270", ship:"#007a66", stop:"#d8323c", page:"#ffffff", ring:"#1a5a7a", ringTo:.12, rest:.17,
+  light:{ink:"#0a2230", soft:"#4d6270", ship:"#007a66", stop:"#d8323c", shipWord:"#007763", stopWord:"#c52d37", page:"#ffffff", ring:"#1a5a7a", ringTo:.12, rest:.17,
     up:["#d3f5ea", "#4fd6bd", "#00a48c"], down:["#ffe4d3", "#ff9474", "#ef4048"]},
-  dark:{ink:"#eef4f6", soft:"#a9bac3", ship:"#5fe0c4", stop:"#ff7a72", page:"#0d1117", ring:"#9fd0e6", ringTo:.14, rest:.34,
+  dark:{ink:"#eef4f6", soft:"#a9bac3", ship:"#5fe0c4", stop:"#ff7a72", shipWord:"#5fe0c4", stopWord:"#ff7a72", page:"#0d1117", ring:"#9fd0e6", ringTo:.14, rest:.34,
     up:["#0d3b3a", "#119a86", "#5fe0c4"], down:["#40201f", "#c9493f", "#ff857b"]}
 };
 
@@ -30,17 +30,21 @@ export function text(words, x, y, size, {weight = 500, fill = "#000", anchor = "
   return `<path fill="${fill}"${extra} d="${d}"/>`;
 }
 
+// How wide text() draws these words.
+export const width = (words, size, {weight = 500, track = -.035} = {}) => [...words].reduce((sum, c, i, all) =>
+  sum + letters[weight].glyphs[c][0] + (letters[weight].kern[c + all[i + 1]] ?? 0) + track * 1000, -track * 1000) * size / 1000;
+
 // The angle of a piece of evidence: 1 is enough for an answer. Past the line it bends a little further.
 const bend = (e, B) => Math.sign(e) * rad(Math.abs(e) <= 1 ? B * Math.abs(e) : B + 9 * (1 - Math.exp(1 - Math.abs(e))));
 
 // line: [[share of all rounds, evidence], ...]. misses: which of its points were a lost task.
 // box: [top, bottom], where the light fades out so that it never meets the edge of the picture.
+// runs: more than one line from the same start, each with its own misses and answer.
 // move: {wait, grow} in seconds draws it once. Without it, and with reduced motion, the picture is finished.
-export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, id, box, thick = 6, dot = 5}, t, move) {
+export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, runs = [{line, misses, answer}], id, box, thick = 6, dot = 5}, t, move) {
   const at = (r, a) => [x + r * Math.cos(a), y - r * Math.sin(a)], p = q => q.map(n).join(" ");
   const radius = k => R * Math.sqrt(k / rings);
-  const points = line.map(([share, e]) => at(R * Math.sqrt(share), bend(e, B)));
-  const decided = Math.ceil(line.at(-1)[0] * rings - 1e-9);     // the ring in which the line ended
+  const ended = run => Math.ceil(run.line.at(-1)[0] * rings - 1e-9);     // the ring in which a line ended
   const sector = (r0, r1, a0, a1) => {
     const turn = a1 > a0 ? 0 : 1;
     return `M${p(at(r0, a0))}L${p(at(r1, a0))}A${n(r1)} ${n(r1)} 0 0 ${turn} ${p(at(r1, a1))}L${p(at(r0, a1))}A${n(r0)} ${n(r0)} 0 0 ${1 - turn} ${p(at(r0, a0))}z`;
@@ -55,14 +59,14 @@ export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, id
 
   // Colour on both sides of the beam. It fades away from the line and is strong where the test ended.
   for (const side of [1, -1]) {
-    const name = id + (side > 0 ? "u" : "d"), colours = side > 0 ? t.up : t.down, won = answer === (side > 0 ? "ship" : "stop");
+    const name = id + (side > 0 ? "u" : "d"), colours = side > 0 ? t.up : t.down, won = runs.find(run => run.answer === (side > 0 ? "ship" : "stop")), decided = won && ended(won);
     const a = rad(B) * side, from = at(R * .55, a), to = [from[0] - Math.sin(rad(B)) * R * .6, from[1] - Math.cos(rad(B)) * R * .6 * side];
     defs += `<linearGradient id="${name}f" gradientUnits="userSpaceOnUse" x1="${n(from[0])}" y1="${n(from[1])}" x2="${n(to[0])}" y2="${n(to[1])}">` +
       `<stop stop-color="#fff" stop-opacity="0"/><stop offset=".05" stop-color="#fff"/><stop offset=".36" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
       `<mask id="${name}m" maskUnits="userSpaceOnUse" ${area}><path fill="url(#${name}f)" d="${sheet}"/></mask>`;
     let colour = "";
     for (const [k0, k1] of shells) {
-      const r0 = radius(k0), r1 = radius(k1), away = Math.max(0, k0 / step + 1 - Math.ceil(decided / step), (Math.ceil(decided / step) - k0 / step - 1) * .7);
+      const r0 = radius(k0), r1 = radius(k1), away = won && Math.max(0, k0 / step + 1 - Math.ceil(decided / step), (Math.ceil(decided / step) - k0 / step - 1) * .7);
       const strength = won ? Math.max(.14, Math.exp(-away * .55)) : t.rest;
       defs += `<radialGradient id="${name}${k1}" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(r1)}"><stop offset="${n(100 * r0 / r1)}%" stop-color="${colours[0]}" stop-opacity="${won ? .45 : .2}"/>` +
         `<stop offset="${n(100 * (r0 + (r1 - r0) * .5) / r1)}%" stop-color="${colours[1]}" stop-opacity="${won ? .95 : .75}"/><stop offset="100%" stop-color="${colours[2]}"/></radialGradient>`;
@@ -81,20 +85,29 @@ export function scene({x, y, R, B = 17, rings = 5, line, misses = [], answer, id
   const rims = [1, -1].map(s => `<path stroke="${t.ink}" stroke-opacity=".8" stroke-width="${n(thick * .45)}" stroke-dasharray=".1 ${n(thick * 1.6)}" d="M${p(at(R * .05, rad(B) * s))}L${p(at(R, rad(B) * s))}"/>`).join("");
 
   // Drawn once: the line grows, each lost task appears as the line reaches it, and colour comes with the answer.
-  const lengths = points.map((q, i) => i ? Math.hypot(q[0] - points[i - 1][0], q[1] - points[i - 1][1]) : 0), total = lengths.reduce((a, b) => a + b, 0);
-  let sum = 0;
-  const when = lengths.map(l => (sum += l) / total);
-  const tone = answer === "ship" ? t.ship : answer === "stop" ? t.stop : t.ink, last = points.at(-1);
-  const dots = misses.map(i => `<circle cx="${n(points[i][0])}" cy="${n(points[i][1])}" r="${n(dot)}"${move ? ` style="animation-delay:${(move.wait + when[i] * move.grow).toFixed(2)}s"` : ""}/>`).join("");
-  const named = part => move ? ` class="${id}${part}"` : "", done = move && move.wait + move.grow;
+  const named = part => move ? ` class="${part}"` : "", done = move && move.wait + move.grow;
+  const drawn = runs.map(({line, misses = [], answer}, i) => {
+    const own = i ? id + i : id, points = line.map(([share, e]) => at(R * Math.sqrt(share), bend(e, B)));
+    const lengths = points.map((q, i) => i ? Math.hypot(q[0] - points[i - 1][0], q[1] - points[i - 1][1]) : 0), total = lengths.reduce((a, b) => a + b, 0);
+    let sum = 0;
+    const when = lengths.map(l => (sum += l) / total);
+    const tone = answer === "ship" ? t.ship : answer === "stop" ? t.stop : t.ink, last = points.at(-1);
+    const dots = misses.map(i => `<circle cx="${n(points[i][0])}" cy="${n(points[i][1])}" r="${n(dot)}"${move ? ` style="animation-delay:${(move.wait + when[i] * move.grow).toFixed(2)}s"` : ""}/>`).join("");
+    return {
+      line:`<path${named(own + "line")} pathLength="1" stroke="${t.ink}" stroke-width="${n(thick)}" d="M${points.map(p).join("L")}"/>`,
+      dots:dots && `<g fill="${t.stop}"${named(own + "dots")}>${dots}</g>`,
+      end:`<g${named(own + "end")}><circle cx="${n(last[0])}" cy="${n(last[1])}" r="${n(thick * 4.6)}" fill="${tone}" opacity=".2"/><circle cx="${n(last[0])}" cy="${n(last[1])}" r="${n(thick * 2.4)}" fill="${tone}" stroke="${t.page}" stroke-width="${n(thick * .8)}"/></g>`,
+      last
+    };
+  }), all = part => drawn.map(run => run[part]).join("");
   return {
     defs,
-    body:`<g mask="url(#${id}vm)"><g mask="url(#${id}hm)">${glass}${glow}</g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${rims}<path${named("line")} pathLength="1" stroke="${t.ink}" stroke-width="${n(thick)}" d="M${points.map(p).join("L")}"/></g>` +
-      (dots && `<g fill="${t.stop}"${named("dots")}>${dots}</g>`) + `<circle cx="${n(x)}" cy="${n(y)}" r="${n(thick * 1.6)}" fill="${t.ink}"/>` +
-      `<g${named("end")}><circle cx="${n(last[0])}" cy="${n(last[1])}" r="${n(thick * 4.6)}" fill="${tone}" opacity=".2"/><circle cx="${n(last[0])}" cy="${n(last[1])}" r="${n(thick * 2.4)}" fill="${tone}" stroke="${t.page}" stroke-width="${n(thick * .8)}"/></g>`,
+    body:`<g mask="url(#${id}vm)"><g mask="url(#${id}hm)">${glass}${glow}</g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${rims}${all("line")}</g>` +
+      all("dots") + `<circle cx="${n(x)}" cy="${n(y)}" r="${n(thick * 1.6)}" fill="${t.ink}"/>` + all("end"),
     css:move ? `.${id}line{stroke-dasharray:1;animation:${id}grow ${move.grow}s linear ${move.wait}s both}.${id}dots circle{animation:${id}show .01s linear both}` +
       `.${id}end{animation:${id}show .4s ease-out ${(done - .05).toFixed(2)}s both}.${id}won{animation:${id}show 1.2s ease-out ${(done - .15).toFixed(2)}s both}` +
       `@keyframes ${id}grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ${id}show{from{opacity:0}to{opacity:1}}` : "",
+    ends:drawn.map(run => run.last),
     place:(share, degrees) => at(R * share, rad(degrees))
   };
 }
