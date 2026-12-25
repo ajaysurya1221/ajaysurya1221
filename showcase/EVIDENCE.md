@@ -8,9 +8,7 @@
 
 **Redica Systems · Data Engineer II (MLE)**
 
-This is a live LangGraph assistant on Claude that answers regulatory questions. It works inside each user’s own dashboard, where their data is stored under a unique customer ID. It cut the customer questions that reach the company’s staff by 75–80%. Company data is private, so I can’t link to it.
-
-It was a team project, in Python and FastAPI. My part was its data tools, its memory and its checks.
+I contributed to a live LangGraph assistant on Claude that answers customers’ regulatory questions. It is written in Python and FastAPI. It works inside each user’s own dashboard, where their data is stored under a unique customer ID.
 
 **One tool for each source.** The assistant reaches its data through Model Context Protocol (MCP) tools.
 
@@ -32,7 +30,7 @@ I also researched model gateways for the team. Claude calls go through Bifrost, 
 
 **Redica Systems · Data Engineer II (MLE)**
 
-I owned the OCR engineering on AWS, from the choice of model and server to the limits on memory and parallel work. I replaced Tesseract with PaddleOCR-VL-1.6, a vision-language model.
+I moved our OCR on AWS from Tesseract to PaddleOCR-VL-1.6, a vision-language model.
 
 **Fitting the work on one server.** Tesseract ran without a GPU. The new model needs one, and a second GPU server was too expensive.
 

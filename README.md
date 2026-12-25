@@ -20,9 +20,9 @@ LangGraph, retrieval (RAG), agent evaluation, Mistral&nbsp;7B fine-tuning, Pytho
 
 Data Engineer II (MLE)
 
-### Our assistant cut the customer questions reaching staff by 75–80%
+### A live assistant for regulatory questions
 
-The assistant is live, and it answers customers’ regulatory questions inside each user’s own dashboard. Built with LangGraph and Claude, it finds the answers in documents, a Neo4j graph and SQL data. This was a team project. My part was its data tools, its memory and its checks:
+I contributed to an assistant that answers customers’ questions inside each user’s own dashboard. Built with LangGraph and Claude, it finds the answers in documents, a Neo4j graph and SQL data.
 
 - **Data tools.** MCP tools search the documents, or turn a question into SQL or Cypher. The search merges Pinecone and BM25 results, then reranks them with a cross-encoder.
 - **Memory.** A follow-up question can say “those sites”, and the assistant still knows which ones.
@@ -37,7 +37,7 @@ The assistant is live, and it answers customers’ regulatory questions inside e
 
 ### A new OCR model, kept to one GPU server
 
-I owned this work on AWS, from the choice of model to the limits on memory. PaddleOCR-VL-1.6 took over from Tesseract. It needs a GPU, and a second GPU server was too expensive, so I made the work fit on one. Only the model runs on the GPU, behind vLLM, and everything else runs on CPU. In a side-by-side test on 500 documents, the new service finished every document the old one did. That counts finished documents, not how well they were read.
+I moved our OCR on AWS from Tesseract to PaddleOCR-VL-1.6. The new model needs a GPU, and a second GPU server was too expensive, so I made the work fit on one. Only the model runs on the GPU, behind vLLM, and everything else runs on CPU. In a side-by-side test on 500 documents, the new service finished every document the old one did. That counts finished documents, not how well they were read.
 
 **Then I had to find where each word sits.** Tesseract had told us that. PaddleOCR-VL doesn’t, and tables and searchable PDFs use those positions. So I took the text from PaddleOCR-VL and the positions from small detection models, and matched the two word by word. A word missed between two matched words gets the gap between them. If any word in a line still has no clear place, the whole line gets one box and says so.
 
