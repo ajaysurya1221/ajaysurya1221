@@ -43,6 +43,11 @@ function poster(t) {
   return svg(1200, 540, "Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse.", {...picture, body});
 }
 
+// The poster at rest on its own background, for readers who turned motion off. animate.mjs draws the moving one.
+// GitHub rewrites every source with "prefers-color-scheme: dark" when a reader fixed a theme, and drops the rest of
+// its query. The README therefore writes "prefers-color-scheme:dark", without the space, beside reduced motion.
+const still = t => poster(t).replace(/<style>.*?<\/style>/, "").replace("</defs>", `</defs><path fill="${t.page}" d="M0 0h1200v540H0z"/>`);
+
 // One real result of ARCI.
 function arci(t) {
   const picture = scene({x:470, y:232, R:715, id:"f", box:[0, 500], answer:"stop", thick:6.5, dot:4.8, ...line(FIRST)}, t, {wait:.5, grow:2.6});
@@ -87,7 +92,7 @@ function openhands(t) {
   return svg(1200, 462, "OpenHands resolved 371 issues in April and 408 in June. All 37 extra came from the 48 issues April never submitted.", {body});
 }
 
-const pictures = Object.entries({poster, arci, memory, openhands}).flatMap(([name, draw]) => Object.entries(themes).map(([mode, t]) => [`${name}-${mode}.svg`, draw(t)]));
+const pictures = Object.entries({poster, still, arci, memory, openhands}).flatMap(([name, draw]) => Object.entries(themes).map(([mode, t]) => [`${name}-${mode}.svg`, draw(t)]));
 assert(["--write", "--check"].includes(process.argv[2]), "Usage: node assets/src/draw.mjs --write|--check");
 for (const [name, picture] of pictures) {
   const file = new URL("../" + name, import.meta.url);
