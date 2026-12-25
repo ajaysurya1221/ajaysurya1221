@@ -1,80 +1,87 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="assets/still-dark.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/still-light.svg">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 900px) and (prefers-color-scheme:dark)" srcset="assets/poster-phone-dark.svg">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 900px)" srcset="assets/poster-phone-light.svg">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="assets/poster-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-light.svg">
   <source media="(max-width: 900px) and (prefers-color-scheme:dark)" srcset="assets/poster-phone-dark.gif">
   <source media="(max-width: 900px)" srcset="assets/poster-phone-light.gif">
   <source media="(prefers-color-scheme: dark)" srcset="assets/poster-dark.gif">
-  <img src="assets/poster-light.gif" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse. Under the name runs a line of evidence from a real test." width="100%">
+  <img src="assets/poster-light.gif" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they get worse. Two real tests start from one point. Nothing changed: ship after 6 rounds. 3 of 16 tasks broken: stop after 10 rounds." width="100%">
 </picture>
 
-<sub>The line under my name is a real ARCI test: 480 checks of a smaller model, still undecided at the end.</sub>
+<sub>Two real tests of one small agent, with [ARCI](#arci-checks-whether-a-new-version-of-an-agent-got-worse), my open-source tool. I broke 3 of its 16 tasks: ARCI said stop. I changed nothing: ship. [See both tests](showcase/EVIDENCE.md#arci-on-small-local-agents)</sub>
 
-**[Email](mailto:ajaysuryasenthilrajan@gmail.com)** · **[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)** · **[One-page PDF](showcase/Ajay_Surya_Engineering_Evidence.pdf)** · **[arcievals.com](https://arcievals.com/)**<br>
-LangGraph, retrieval, agent evaluation, Mistral&nbsp;7B. Open to senior applied AI roles in Bengaluru.
+**[Email](mailto:ajaysuryasenthilrajan@gmail.com)** · **[LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)** · **[One-page summary](showcase/Ajay_Surya_Engineering_Evidence.pdf)** · **[arcievals.com](https://arcievals.com/)**
 
-## ARCI checks whether a new version of an agent got worse
+Open to senior applied AI roles in Bengaluru. ML since 2020, GenAI since 2023.<br>
+LangGraph, retrieval (RAG), agent evaluation, Mistral&nbsp;7B fine-tuning, Python, AWS.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/arci-dark.svg">
-  <img src="assets/arci-light.svg" alt="One real test, drawn as a line of evidence. The bigger model, Gemma 4 12B, passed 96 of 96 checks. The smaller model, Qwen 3.5 4B, passed 70 of 96. The line crosses into stop after one round." width="100%">
-</picture>
+## Redica Systems
 
-I built ARCI to run the old and new version of an AI agent on the same tasks and give one of three answers: **ship**, **stop** or **can’t tell yet** (PASS, BLOCK or INCONCLUSIVE in the tool). It is open source: Python, Apache-2.0, on PyPI and as a GitHub Action.
+Data Engineer II (MLE)
 
-The picture is a real result. Each red dot is a check that the smaller model lost. On one laptop I replaced a bigger model with a smaller one in an example order-support agent with made-up orders: 24 tasks, each under four conditions, such as a tool timing out. **ARCI said stop after one round.** 24 of the 26 failures were in jobs that check stock and add a note.
+### Our assistant cut the customer questions reaching staff by 75–80%
 
-In that round, one wrong tool call ended the task. In a follow-up, both models could see their own tool errors, and after five rounds the answer was “can’t tell yet”. That is the line at the top of this page.
+The assistant is live, and it answers customers’ regulatory questions inside each user’s own dashboard. Built with LangGraph and Claude, it finds the answers in documents, a Neo4j graph and SQL data. This was a team project. My part was its data tools, its memory and its checks:
 
-**[Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)** · [Get the code](https://github.com/ajaysurya1221/agent-reliability-ci) · [Run it in CI](https://arcievals.com/guides/ai-agent-regression-testing/)
-
-## What I built at work
-
-**Redica Systems** · Data Engineer II (MLE)
-
-- **[Regulatory assistant](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql).** A live LangGraph assistant on Claude that answers questions across documents, a Neo4j graph and SQL. I built its memory between questions, and the MCP tools it uses to search documents and turn questions into Cypher or SQL.
-- **Checks on queries and answers.** Each generated query is parsed and given a row limit before it runs. A Claude verifier then checks the answer against its evidence. If evidence is missing, the assistant declines to answer.
-- **Hybrid retrieval.** I combined Pinecone and BM25 results, then reranked them with a cross-encoder.
-- **OCR on AWS.** I owned the OCR engineering and served PaddleOCR-VL-1.6 with vLLM.
+- **Data tools.** MCP tools search the documents, or turn a question into SQL or Cypher. The search merges Pinecone and BM25 results, then reranks them with a cross-encoder.
+- **Memory.** A follow-up question can say “those sites”, and the assistant still knows which ones.
+- **Checks.** Every generated query is parsed and given a row limit before it runs. A Claude verifier compares the answer with its evidence. If evidence is missing, the assistant declines to answer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/memory-dark.svg">
-  <img src="assets/memory-light.svg" alt="A question to a regulatory assistant: which of those sites had earlier findings? Its last answer names some sites, its memory keeps which ones, and its lookup reads their past. The dots are an illustration." width="100%">
+  <img src="assets/memory-light.svg" alt="A question to a regulatory assistant: which of those sites had earlier findings? Its last answer named four sites, its memory keeps those four, and its lookup finds their history. The dots are an illustration." width="100%">
 </picture>
 
-<sub>What the assistant has to remember between two questions. The dots are only an illustration.</sub>
+<sub>What the assistant has to remember between two questions. The dots are only an illustration. [How it works](showcase/EVIDENCE.md#a-regulatory-assistant-that-uses-documents-a-graph-and-sql)</sub>
 
-**Zolvit (formerly Vakilsearch)** · Software Engineer, ML
+### A new OCR model, kept to one GPU server
 
-- **[Mistral 7B](showcase/EVIDENCE.md#mistral-7b-for-customer-questions).** I continued its pre-training on Indian legal text, then fine-tuned it with LoRA to answer live customer questions on GST, trademarks and other IP.
-- **[Legal search](showcase/EVIDENCE.md#search-over-indian-court-judgments).** I combined keyword search with embeddings to search Indian court judgments. Layout models could not split the judgments into paragraphs reliably, so I converted the PDFs to HTML and took the paragraphs from there.
-- **[Chatbots and document models](showcase/EVIDENCE.md#chatbots-and-document-models).** A question-answering chatbot cut backend staff’s workload by about 60%. I also built LLM support bots for six services.
+I owned this work on AWS, from the choice of model to the limits on memory. PaddleOCR-VL-1.6 took over from Tesseract. It needs a GPU, and a second GPU server was too expensive, so I made the work fit on one. Only the model runs on the GPU, behind vLLM, and everything else runs on CPU. In a side-by-side test on 500 documents, the new service finished every document the old one did. That counts finished documents, not how well they were read.
 
-## OpenHands resolved 37 more issues. Where did they come from?
+**Then I had to find where each word sits.** Tesseract had told us that. PaddleOCR-VL doesn’t, and tables and searchable PDFs use those positions. So I took the text from PaddleOCR-VL and the positions from small detection models, and matched the two word by word. A word missed between two matched words gets the gap between them. If any word in a line still has no clear place, the whole line gets one box and says so.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/openhands-dark.svg">
-  <img src="assets/openhands-light.svg" alt="Two rows of 500 dots, one dot for each issue. April resolved 371 and June 408. On the 452 issues submitted in both runs, each resolved 371. The other 48 had no April submission, and June resolved 37 of them." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/boxes-dark.svg">
+  <img src="assets/boxes-light.svg" alt="The same sentence twice. The model gives one box for the whole text. I added a box for each word. One word that was not detected is placed in the gap between its neighbours." width="100%">
 </picture>
 
-**353 resolved in both runs, 18 gained, 18 lost, 37 extra.** Each dot is one issue. Each run is sorted on its own, so a column is not the same issue. The faint dots were not resolved. I matched two public runs of this coding agent on SWE-bench Verified, issue by issue. On the 452 issues submitted in both, each resolved 371. **All 37 extra came from the 48 issues April never submitted.** The dates and agent versions differed, so this shows where the score changed, not why.
+<sub>The sentence is an example. [How the matching works](showcase/EVIDENCE.md#ocr-on-one-gpu-server-and-finding-where-the-words-sit)</sub>
 
-**[Count them yourself](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from)** · [Read the analysis](https://arcievals.com/case-studies/evaluation-coverage/)
+## Zolvit (formerly Vakilsearch)
 
-## My work in other projects
+Software Engineer, ML
 
-- **Pydantic AI, merged.** I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. The [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
-- **τ²-Bench, open.** I [tested a weaker scoring rule](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074) that let an agent pass after buying too much data. The author [reproduced the result and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107) to the pull request, which is still open.
-- **Microsoft Waza, open.** I [proposed release-policy tests](https://github.com/microsoft/waza/pull/1577) that tell an exact tie at the allowed loss from a result just outside it. The pull request is open.
+- **[Mistral 7B](showcase/EVIDENCE.md#mistral-7b-for-customer-questions).** With LoRA, I continued its pre-training on Indian legal text, then fine-tuned it to answer live customer questions on GST, trademarks and other IP.
+- **[Chatbots](showcase/EVIDENCE.md#chatbots-and-document-models).** I built a question-answering chatbot that cut backend staff’s workload by about 60%, and LLM support bots for six services.
+- **[Legal search](showcase/EVIDENCE.md#search-over-indian-court-judgments).** I combined keyword search with embeddings over Indian court judgments. Layout models couldn’t split the judgments into paragraphs well enough, so I converted the PDFs to HTML and took the paragraphs from there.
 
-## More open source
+## ARCI checks whether a new version of an agent got worse
 
-| Tool | What it does |
-|---|---|
-| **[Actseal](https://github.com/ajaysurya1221/actseal)** | Measures how often a policy accepts actions, and how often those actions disagree with the labels. |
-| **[Dorian](https://github.com/ajaysurya1221/dorian)** | Turns claims about code into checks and runs them again after a change. |
-| **[Frontier Scout](https://github.com/ajaysurya1221/frontier-scout)** | Checks whether an agent’s pull request stayed within the scope declared on its base branch. |
-| **[Evalopt Graph](https://github.com/ajaysurya1221/evalopt-graph)** | Evaluates supplied evidence against an acceptance policy. |
+One run often can’t tell you. In 28 tests I compared an agent with an identical copy of itself. After one run, the two scores were already 10 points or more apart in 15 of them:
 
-[Recorded demos and diagrams](showcase/README.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gaps-dark.svg">
+  <img src="assets/gaps-light.svg" alt="Nothing had changed in 28 tests. After one run, 7 looked worse by 10 points or more, 8 looked better and 13 stayed within 10 points." width="100%">
+</picture>
 
-<sub>I use AI coding assistants. Employer code and customer data stay private.</sub>
+**ARCI called none of the copies worse.** It said ship in 10 tests and can’t tell yet in 17. It stopped the other one for a different reason: both copies scored far below a minimum I had set.
+
+ARCI runs both versions again and again until the evidence is strong enough to say **ship** (any loss is smaller than a limit you set) or **stop** (the loss is bigger). If the rounds run out first, it says **can’t tell yet** and doesn’t guess.
+
+A clear loss does show. In the test at the top of this page, I broke 3 of 16 tasks, and ARCI said stop after ten rounds, as [my published plan](https://github.com/ajaysurya1221/agent-reliability-ci/blob/fc7625c/plan/exec/v2/study/PREREGISTRATION-live-2.md) had predicted.
+
+In [another test](showcase/EVIDENCE.md#arci-on-small-local-agents), a 4B model took over from a 12B one. It passed 70 of 96 checks where the bigger model passed all 96, and ARCI said stop after one round. There, a wrong tool call ended the task. In a follow-up where both models saw the error and could go on, ARCI said can’t tell yet.
+
+It is free and open source: Python, Apache-2.0, on PyPI and as a GitHub Action.
+
+**[Get the code](https://github.com/ajaysurya1221/agent-reliability-ci)** · [See all 28 tests](https://github.com/ajaysurya1221/agent-reliability-ci/blob/4ff5281/plan/exec/v2/study/RESULT-shortcut-0.md) · [Run it in CI](https://arcievals.com/guides/ai-agent-regression-testing/)
+
+## Open-source work in other projects
+
+- **Pydantic AI, fixed.** I [traced a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979) that made the same evaluation show 50% in its summary and 25% in a self-comparison. A maintainer’s [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis.
+- **OpenHands, analysed.** This coding agent resolved 37 more SWE-bench issues in June than in April. On the 452 issues submitted in both runs, the totals were equal. [All 37 extra came from the other 48](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from), which April never submitted.
+- **τ²-Bench, open.** In an open pull request, I [found a case its new scoring tests missed](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074): an agent that buys too much data. The pull request’s author [reproduced it and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107).
+
+<sub>[More open source](showcase/EVIDENCE.md#more-engineering-work) · [Recorded demos](showcase/README.md)<br>
+I use AI coding assistants. Employer code and customer data stay private.</sub>
