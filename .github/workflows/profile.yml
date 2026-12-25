@@ -21,7 +21,7 @@ jobs:
       - name: Check the reviewed one-page PDF
         # Update this digest after reviewing a replacement PDF and its links.
         run: |
-          echo '5036e1951ab71a5adeb0221442e4a8ef45e77071c3622041ec098482a01226c2  showcase/Ajay_Surya_Engineering_Evidence.pdf' | sha256sum -c -
+          echo '462aa8cb2bcca3b79b52d05e87ed0be68b33c18497e3b9643af88bfd597db7bc  showcase/Ajay_Surya_Engineering_Evidence.pdf' | sha256sum -c -
       - name: Check local Markdown links, fragments and images
         run: |
           python3 -I -B - <<'PY'
