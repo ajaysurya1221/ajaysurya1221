@@ -18,7 +18,12 @@ I contributed to a live LangGraph assistant on Claude that answers customers’ 
 | Connections between entities | Turns the question into Cypher and queries the Neo4j graph |
 | Facts in structured records | Turns the question into SQL |
 
-**Memory between questions.** A follow-up like “Which of those sites had earlier findings?” depends on the sites mentioned in the previous answer. LangGraph keeps that state in a Postgres checkpointer.
+**Memory between questions.** A follow-up like “Which of those sites had earlier findings?” depends on the sites named in the previous answer, four of them in this example. LangGraph keeps that state in a Postgres checkpointer.
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/memory-dark.svg">
+  <img src="../assets/memory-light.svg" alt="The question “Which of those sites had earlier findings?” The words “those sites” are in a green box with four dots, one for each site that the assistant remembers." width="351">
+</picture></p>
 
 **Checks on every query.** Each generated SQL or Cypher query is parsed and given a row limit. If a query fails, the assistant can correct it and try again, up to a fixed limit. If the database itself fails for a moment, the SQL tool waits a little longer before each new try.
 
@@ -47,10 +52,12 @@ I had done similar work on the Tesseract service. Long PDFs went through a few p
 
 **Finding each word.** Tesseract gives a box for every word. PaddleOCR-VL gives one for a line or a whole region. Tables and searchable PDFs use those positions.
 
-<picture>
+<p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/boxes-dark.svg">
-  <img src="../assets/boxes-light.svg" alt="The same sentence twice. The model gives one box for the whole text. I added a box for each word. One word that was not detected is placed in the gap between its neighbours." width="100%">
-</picture>
+  <img src="../assets/boxes-light.svg" alt="An example sentence: “Room 4 was cleaned on Monday at noon.” The grey box around all of it is what the model gives. The green box around each word is what I added. The box around the word “at” is dashed." width="371">
+</picture></p>
+
+An example. The model gives the text and the grey box. I added the green ones. The dashed box is an estimate, as in step 4 below.
 
 My first version spread the words over each line by their letter counts. The boxes drifted into white space, so I replaced it:
 
@@ -81,10 +88,10 @@ ARCI called none of the copies worse. It said ship in 10 and couldn’t tell in 
 
 **A smaller model.** I replaced a bigger model with a smaller one in an example order-support agent with made-up orders: 24 tasks, each under four conditions, such as a tool timing out.
 
-<picture>
+<p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/arci-dark.svg">
-  <img src="../assets/arci-light.svg" alt="One real test, drawn as a line of evidence. The bigger model, Gemma 4 12B, passed 96 of 96 checks. The smaller model, Qwen 3.5 4B, passed 70 of 96. The line crosses into stop after one round." width="100%">
-</picture>
+  <img src="../assets/arci-light.svg" alt="One real test, drawn as a line of evidence. The bigger model, Gemma 4 12B, passed 96 of 96 checks. The smaller model, Qwen 3.5 4B, passed 70 of 96. The line crosses into stop after one round." width="680">
+</picture></p>
 
 Each red dot is a check that the smaller model lost. ARCI said stop after one round. In that test, any tool call with a wrong argument ended the task. In a follow-up, both models could see their own tool errors, and after five rounds the answer was “can’t tell yet”. [Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md).
 
@@ -92,10 +99,10 @@ Each red dot is a check that the smaller model lost. ARCI said stop after one ro
 
 I compared two OpenHands runs on the same 500 SWE-bench Verified issues, both using Claude Opus 4.7. The [April run](https://github.com/OpenHands/openhands-index-results/pull/900) used agent version 1.17.0. The [June run](https://github.com/OpenHands/openhands-index-results/pull/1164) used 1.24.0. The total resolved rose from 371 to 408.
 
-<picture>
+<p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/openhands-dark.svg">
-  <img src="../assets/openhands-light.svg" alt="Two rows of 500 dots, one dot for each issue. April resolved 371 and June 408. On the 452 issues submitted in both runs, each resolved 371. The other 48 had no April submission, and June resolved 37 of them." width="100%">
-</picture>
+  <img src="../assets/openhands-light.svg" alt="Two rows of 500 dots, one dot for each issue. April resolved 371 and June 408. On the 452 issues submitted in both runs, each resolved 371. The other 48 had no April submission, and June resolved 37 of them." width="680">
+</picture></p>
 
 Dots are sorted by result in each row, so a column is not one issue.
 

@@ -1,7 +1,7 @@
 // Turns the finished posters, assets/poster-*.svg and assets/poster-phone-*.svg, into GIFs with the same names.
 //   node assets/src/animate.mjs        needs Chrome; set CHROME to its path if it is not found
 // Nothing is redrawn: each frame is the poster with its lines, lost checks, end markers and colour moved in time.
-// The first frame is the finished picture. Then both tests run once more, round by round, and the picture rests.
+// The first frame is the finished picture. Then both tests run once, round by round, and the finished picture stays.
 import {spawn} from "node:child_process";
 import {existsSync, mkdtempSync, readFileSync, writeFileSync} from "node:fs";
 import {createServer} from "node:http";
@@ -15,7 +15,7 @@ if (!chrome) throw Error("Set CHROME to the path of Chrome");
 
 // Runs in the page, where the browser draws the frames.
 async function animate({source, page, exact, phone, W, H}) {
-  const STEP = 3, FADE = .6, RUN = 4.8, LAND = .7, REST = [260, 460];      // STEP and REST in 1/100 s, the others in seconds
+  const STEP = 3, FADE = .6, RUN = 4.8, LAND = .7, REST = 140;             // STEP and REST in 1/100 s, the others in seconds
   const DIM = .3, LEVELS = 3;                                              // colour before an answer, and the steps in which it comes
   const doc = new DOMParser().parseFromString(source, "image/svg+xml"), find = q => doc.querySelector(q);
   doc.querySelectorAll("style").forEach(style => style.remove());          // the still picture, without its own animation
@@ -51,7 +51,7 @@ async function animate({source, page, exact, phone, W, H}) {
     light.setAttribute("opacity", DIM + (1 - DIM) * Math.round((running ? land : 1 - faint) * LEVELS) / LEVELS);
   });
   const smooth = t => t * t * (3 - 2 * t), out = t => 1 - (1 - t) ** 3, ease = t => .45 * t + .55 * smooth(t);
-  const count = seconds => Math.round(seconds * 100 / STEP), moments = [{faint:0, check:null, lands:[1, 1], wait:REST[0]}];
+  const count = seconds => Math.round(seconds * 100 / STEP), moments = [{faint:0, check:null, lands:[1, 1], wait:REST}];
   for (let i = 1, n = count(FADE); i <= n; i++) moments.push({faint:smooth(i / n), check:null, lands:[0, 0]});
   const since = tests.map(() => 0), land = count(LAND);
   for (let i = 1, n = count(RUN); i <= n + land; i++) {
@@ -59,7 +59,6 @@ async function animate({source, page, exact, phone, W, H}) {
     const lands = tests.map((test, k) => check >= test.checks - 1e-6 ? out(Math.min(1, since[k]++ / land)) : 0);
     moments.push({faint:i > n ? 1 - (i - n) / land : 1, check, lands:i === n + land ? [1, 1] : lands});
   }
-  moments.at(-1).wait = REST[1];
 
   const canvas = Object.assign(document.createElement("canvas"), {width:W, height:H}), pen = canvas.getContext("2d", {willReadFrequently:true});
   const pixels = async moment => {
@@ -161,14 +160,13 @@ async function animate({source, page, exact, phone, W, H}) {
   };
   bytes.push(...new TextEncoder().encode("GIF89a")); word(W); word(H); bytes.push(0xf7, 0, 0);
   for (let i = 0; i < 256; i++) bytes.push(...(palette[i] ?? paper));
-  bytes.push(0x21, 0xff, 11, ...new TextEncoder().encode("NETSCAPE2.0"), 3, 1, 0, 0, 0);
   const frame = (data, x, y, w, h, wait) => { bytes.push(0x21, 0xf9, 4, 0b101); word(wait); bytes.push(NONE, 0, 0x2c); word(x); word(y); word(w); word(h); bytes.push(0); lzw(data); };
 
-  let before = index(await pixels(moments[0])), waiting = null;
+  let before = index(await pixels(moments[0]));
   const finished = before;
   // The page shows through where nothing is drawn. On a phone the README picks the picture by the theme of the phone
   // and not by that of GitHub, so there it brings its own background.
-  frame(phone ? before : before.map(v => v || NONE), 0, 0, W, H, REST[0]);
+  frame(phone ? before : before.map(v => v || NONE), 0, 0, W, H, REST);
   for (const moment of moments.slice(1)) {
     const now = moment === moments.at(-1) ? finished : index(await pixels(moment));
     let left = W, right = -1, top = H, bottom = -1;
@@ -185,7 +183,7 @@ async function animate({source, page, exact, phone, W, H}) {
   return {gif:new Uint8Array(bytes), frames:moments.length, colours:seen.size};
 }
 
-const jobs = Object.entries(themes).flatMap(([mode, t]) => [{W:1440, H:600}, {W:780, H:572, phone:true}].map(size => ({...size, name:(size.phone ? "phone-" : "") + mode,
+const jobs = Object.entries(themes).flatMap(([mode, t]) => [{W:1680, H:364}, {W:780, H:455, phone:true}].map(size => ({...size, name:(size.phone ? "phone-" : "") + mode,
   source:readFileSync(new URL(`../poster-${size.phone ? "phone-" : ""}${mode}.svg`, import.meta.url), "utf8"), page:t.page, exact:[t.ink, t.soft, t.stop, t.ship, t.stopWord, t.shipWord]})));
 let open = jobs.length, browser;
 const server = createServer((request, response) => {
