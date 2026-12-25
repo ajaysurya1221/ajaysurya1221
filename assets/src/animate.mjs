@@ -1,4 +1,4 @@
-// Turns the finished poster into assets/poster-light.gif and assets/poster-dark.gif.
+// Turns the finished poster into assets/poster-*.gif, and into assets/poster-phone-*.gif with the type for phones.
 //   node assets/src/animate.mjs        needs Chrome; set CHROME to its path if it is not found
 // Nothing is redrawn: each frame is poster-*.svg with its line, lost checks and end marker moved in time.
 // The first frame is the finished picture. Then the 480 checks run once more, and the picture rests.
@@ -14,10 +14,11 @@ const chrome = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/
 if (!chrome) throw Error("Set CHROME to the path of Chrome");
 
 // Runs in the page, where the browser draws the frames.
-async function animate({source, page, exact}, W, H) {
+async function animate({source, page, exact, phone, W, H}) {
   const STEP = 3, FADE = .6, RUN = 3.6, LAND = .6, REST = [220, 420];      // STEP and REST in 1/100 s, the others in seconds
   const doc = new DOMParser().parseFromString(source, "image/svg+xml"), find = q => doc.querySelector(q);
-  find("style").remove();                                                  // the still picture, without its own animation
+  doc.querySelectorAll("style").forEach(style => style.remove());          // the still picture, without its own animation
+  find(phone ? ".desk" : ".phone").remove();                               // and with one set of type
   const line = find(".pline"), dots = [...doc.querySelectorAll(".pdots circle")], end = find(".pend");
   const points = line.getAttribute("d").slice(1).split("L").map(p => p.split(" ").map(Number));
   const steps = points.map((p, i) => i ? Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0);
@@ -157,7 +158,9 @@ async function animate({source, page, exact}, W, H) {
 
   let before = index(await pixels(moments[0])), waiting = null;
   const finished = before;
-  frame(before.map(v => v || NONE), 0, 0, W, H, REST[0]);                  // the page shows through where nothing is drawn
+  // The page shows through where nothing is drawn. On a phone the README picks the picture by the theme of the phone
+  // and not by that of GitHub, so there it brings its own background.
+  frame(phone ? before : before.map(v => v || NONE), 0, 0, W, H, REST[0]);
   for (const moment of moments.slice(1)) {
     const now = moment === moments.at(-1) ? finished : index(await pixels(moment));
     let left = W, right = -1, top = H, bottom = -1;
@@ -174,15 +177,16 @@ async function animate({source, page, exact}, W, H) {
   return {gif:new Uint8Array(bytes), frames:moments.length, colours:seen.size};
 }
 
-const jobs = Object.entries(themes).map(([mode, t]) => ({mode, source:readFileSync(new URL(`../poster-${mode}.svg`, import.meta.url), "utf8"), page:t.page, exact:[t.ink, t.soft, t.stop]}));
+const jobs = Object.entries(themes).flatMap(([mode, t]) => [{W:1680, H:700}, {W:1080, H:450, phone:true}].map(size => ({...size, name:(size.phone ? "phone-" : "") + mode,
+  source:readFileSync(new URL(`../poster-${mode}.svg`, import.meta.url), "utf8"), page:t.page, exact:[t.ink, t.soft, t.stop]})));
 let open = jobs.length, browser;
 const server = createServer((request, response) => {
   if (request.method === "GET") {
-    const job = jobs.find(job => request.url === "/" + job.mode);
+    const job = jobs.find(job => request.url === "/" + job.name);
     response.setHeader("Content-Type", "text/html; charset=utf-8");
-    return response.end(job ? `<!doctype html><script>const job=${JSON.stringify(job).replaceAll("<", "\\u003c")};(${animate})(job, 1680, 756)` +
-      `.then(r => fetch(job.mode + "?" + r.frames + " frames, " + r.colours + " colours", {method:"POST", body:r.gif}), e => fetch("failed", {method:"POST", body:String(e.stack)}))</script>`
-      : jobs.map(job => `<iframe src="http://${job.mode}.localhost:${server.address().port}/${job.mode}"></iframe>`).join(""));      // two hosts, so that both are drawn at once
+    return response.end(job ? `<!doctype html><script>const job=${JSON.stringify(job).replaceAll("<", "\\u003c")};(${animate})(job)` +
+      `.then(r => fetch(job.name + "?" + r.frames + " frames, " + r.colours + " colours", {method:"POST", body:r.gif}), e => fetch("failed", {method:"POST", body:String(e.stack)}))</script>`
+      : jobs.map(job => `<iframe src="http://${job.name}.localhost:${server.address().port}/${job.name}"></iframe>`).join(""));      // one host each, so that all are drawn at once
   }
   const parts = [];
   request.on("data", part => parts.push(part)).on("end", () => {

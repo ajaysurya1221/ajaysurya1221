@@ -3,7 +3,7 @@
 //   node assets/src/draw.mjs --check    fail if a file differs
 import assert from "node:assert/strict";
 import {readFileSync, writeFileSync} from "node:fs";
-import {scene, svg, text, themes} from "./kit.mjs";
+import {scene, svg, text, themes, type} from "./kit.mjs";
 
 // ARCI, two real tests of a smaller model. Per check: "-" passed only with the bigger model, "0" the same.
 // https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md
@@ -34,61 +34,76 @@ function trail(checks) {
 const line = checks => ({line:trail(checks).map((e, i) => [i / 480, e]), misses:[...checks].flatMap((c, i) => c === "-" ? [i + 1] : [])});
 const css = (picture, at) => picture.css + `.say{animation:say .5s ease-out ${at}s both}@keyframes say{from{opacity:.68}to{opacity:1}}`;
 
-// The name, underlined by a real test: the follow-up, 480 checks, still undecided at the end.
-function poster(t) {
-  const picture = scene({x:34, y:274, R:1130, B:6, id:"p", box:[0, 540], answer:"unclear", thick:6.5, dot:4.8, ...line(FOLLOW_UP)}, t, {wait:.3, grow:3.2});
-  const body = picture.body + text("Applied AI engineer, Bengaluru", 28, 52, 38, {fill:t.soft}) +
-    text("Ajay Surya Senthilrajan", 22, 178, 107, {fill:t.ink, track:-.045}) +
-    text("I build AI agents, and the tools", 26, 434, 64, {fill:t.ink, track:-.04}) + text("that tell you when they got worse.", 26, 510, 64, {fill:t.ink, track:-.04});
-  return svg(1200, 540, "Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse.", {...picture, body});
+// Type on a desk, where 1200 units are about 850 px: one size for figures, one for labels and one for small words.
+// GitHub sets its own headings at 21 px and its text at 14 px, so 26 units, about 18 px, stay below a heading.
+const figure = (words, x, y, fill) => text(words, x, y, 52, {fill, track:-.035});
+const label = (words, x, y, fill, more) => text(words, x, y, 26, {fill, weight:650, track:-.012, ...more});
+const small = (words, x, y, fill, more) => text(words, x, y, 24, {fill, track:-.006, ...more});
+
+// A real test drawn as a line: the follow-up, 480 checks, still undecided at the end.
+function poster(t, moving = true) {
+  const picture = scene({x:12, y:236, R:1152, B:6, id:"p", box:[0, 500], answer:"unclear", thick:6.5, dot:4.8, ...line(FOLLOW_UP)}, t, {wait:.3, grow:3.2});
+  const name = "Ajay Surya Senthilrajan", role = "Applied AI engineer, Bengaluru", does = ["I build AI agents, and the tools", "that tell you when they got worse."];
+  const desk = text(name, 1, 58, 33, {fill:t.ink, weight:650, track:-.015}) + small(role, 2, 94, t.soft) + does.map((words, i) => text(words, 1, 378 + i * 52, 41, {fill:t.ink, track:-.022})).join("");
+  const phone = text(name, 0, 78, 84, {fill:t.ink, track:-.04}) + text(role, 4, 130, 43, {fill:t.soft, track:-.02}) + does.map((words, i) => text(words, 2, 390 + i * 68, 60, {fill:t.ink})).join("");
+  const body = (moving ? "" : `<path fill="${t.page}" d="M0 0h1200v500H0z"/>`) + picture.body + type(desk, phone);
+  return svg(1200, 500, name + ". " + role + ". " + does.join(" "), {defs:picture.defs, css:moving ? picture.css : "", body});
 }
 
 // The poster at rest on its own background, for readers who turned motion off. animate.mjs draws the moving one.
 // GitHub rewrites every source with "prefers-color-scheme: dark" when a reader fixed a theme, and drops the rest of
 // its query. The README therefore writes "prefers-color-scheme:dark", without the space, beside reduced motion.
-const still = t => poster(t).replace(/<style>.*?<\/style>/, "").replace("</defs>", `</defs><path fill="${t.page}" d="M0 0h1200v540H0z"/>`);
+const still = t => poster(t, false);
 
 // One real result of ARCI.
 function arci(t) {
   const picture = scene({x:470, y:232, R:715, id:"f", box:[0, 500], answer:"stop", thick:6.5, dot:4.8, ...line(FIRST)}, t, {wait:.5, grow:2.6});
   const word = (words, share, angle, size, on, anchor = "middle") => {
     const [x, y] = picture.place(share, angle);
-    return text(words, x, y + size * .35, size, {fill:t.ink, anchor, weight:on ? 650 : 500, extra:on ? ' class="say"' : ' opacity=".68"'});
+    return text(words, x, y + size * .35, size, {fill:t.ink, anchor, track:-.02, weight:on ? 650 : 500, extra:on ? ' class="say"' : ' opacity=".68"'});
   };
-  const side = (y, name, model, passed, fill) => text(name, 26, y, 40, {fill:t.ink, weight:650}) + text(model, 26, y + 44, 36, {fill:t.soft}) +
-    text(passed, 22, y + 144, 104, {fill, track:-.05}) + text("of 96", 160, y + 144, 42, {fill:t.soft});
-  const body = picture.body + side(48, "Bigger model", "Gemma 4, 12B", "96", t.ink) + side(294, "Smaller model", "Qwen 3.5, 4B", "70", t.stop) +
-    word("Ship", .82, 21, 52) + word("Can’t tell yet", .985, 0, 42, false, "end") + word("Stop", .82, -22.5, 62, true);
+  const desk = (y, name, model, passed, fill) => label(name, 2, y, t.ink) + small(model, 2, y + 32, t.soft) + figure(passed, 0, y + 92, fill) + small("of 96", 72, y + 92, t.soft);
+  const phone = (y, name, model, passed, fill) => text(name, 2, y, 40, {fill:t.ink, weight:650}) + text(model, 2, y + 46, 42, {fill:t.soft, track:-.025}) +
+    text(passed, -2, y + 144, 104, {fill, track:-.05}) + text("of 96", 136, y + 144, 42, {fill:t.soft});
+  const both = (side, a, b) => side(a, "Bigger model", "Gemma 4, 12B", "96", t.ink) + side(b, "Smaller model", "Qwen 3.5, 4B", "70", t.stop);
+  const body = picture.body + type(both(desk, 112, 296) + word("Ship", .82, 21, 26) + word("Can’t tell yet", .975, 0, 26, false, "end") + word("Stop", .82, -22.5, 32, true),
+    both(phone, 48, 294) + word("Ship", .82, 21, 46) + word("Can’t tell yet", .985, 0, 46, false, "end") + word("Stop", .82, -22.5, 58, true));
   return svg(1200, 500, "One real test. The bigger model passed 96 of 96 checks, the smaller one 70 of 96. ARCI says stop.", {...picture, css:css(picture, 3.05), body});
 }
 
 // What the regulatory assistant had to remember. The dots are an illustration.
 function memory(t) {
-  const dots = (x, y, rows, full) => Array.from({length:4 * rows}, (_, i) => {
-    const cx = x + 20 + i % 4 * 58, cy = y + Math.floor(i / 4) * 54;
-    return i < full ? `<circle cx="${cx}" cy="${cy}" r="18" fill="${t.ink}"/>` : `<circle cx="${cx}" cy="${cy}" r="16.5" fill="none" stroke="${t.ink}" stroke-opacity=".5" stroke-width="3"/>`;
+  const dots = (x, y, rows, full, r, dx, dy) => Array.from({length:4 * rows}, (_, i) => {
+    const cx = x + r + 2 + i % 4 * dx, cy = y + Math.floor(i / 4) * dy;
+    return i < full ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${t.ink}"/>` : `<circle cx="${cx}" cy="${cy}" r="${r - 1.5}" fill="none" stroke="${t.ink}" stroke-opacity=".5" stroke-width="${r > 14 ? 3 : 2.4}"/>`;
   }).join("");
-  const step = (x, name, does) => text(name, x, 296, 44, {fill:t.ink, weight:650}) + text(does, x, 344, 40, {fill:t.soft});
-  const link = x => `<path d="M${x} 408h118" stroke="${t.ink}" stroke-width="5" stroke-linecap="round"/><circle cx="${x + 122}" cy="408" r="8" fill="${t.ship}"/>`;
-  const body = text("“Which of those sites", 20, 84, 84, {fill:t.ink, track:-.045}) + text("had earlier findings?”", 34, 176, 84, {fill:t.ink, track:-.045}) +
-    step(26, "Its last answer", "names some sites") + step(426, "Its memory", "keeps which ones") + step(826, "Its lookup", "reads their past") +
-    dots(26, 408, 1, 4) + link(262) + dots(426, 408, 1, 4) + link(662) + dots(826, 408, 3, 4);
-  return svg(1200, 546, "A question to a regulatory assistant, and what it has to remember to answer it", {body});
+  const link = (x, y, length, r) => `<path d="M${x} ${y}h${length}" stroke="${t.ink}" stroke-width="${r * .62}" stroke-linecap="round"/><circle cx="${x + length + r * .5}" cy="${y}" r="${r}" fill="${t.ship}"/>`;
+  const steps = [["Its last answer", "names some sites"], ["Its memory", "keeps which ones"], ["Its lookup", "reads their past"]];
+  const desk = text("“Which of those sites had earlier findings?”", 0, 72, 34, {fill:t.ink, track:-.016}) + steps.map(([name, does], i) => label(name, 2 + i * 510, 180, t.ink) + small(does, 2 + i * 510, 213, t.soft) +
+    dots(i * 510, 284, i < 2 ? 1 : 3, 4, 12, 40, 40) + (i < 2 ? link(i * 510 + 184, 284, 288, 6) : "")).join("");
+  const phone = text("“Which of those sites", 0, 56, 66, {fill:t.ink, track:-.04}) + text("had earlier findings?”", 23, 128, 66, {fill:t.ink, track:-.04}) +
+    steps.map(([name, does], i) => text(name, 2 + i * 408, 218, 45, {fill:t.ink, weight:650, track:-.03}) + text(does, 2 + i * 408, 266, 44, {fill:t.soft, track:-.03}) +
+      dots(i * 408, 316, i < 2 ? 1 : 3, 4, 16, 56, 44) + (i < 2 ? link(i * 408 + 232, 316, 124, 8) : "")).join("");
+  return svg(1200, 430, "A question to a regulatory assistant, and what it has to remember to answer it", {body:type(desk, phone)});
 }
 
 // 500 issues in two public runs, one dot each.
 function openhands(t) {
-  const cell = 14.9, left = 214, gap = 28, spot = (i, x, y) => [x + Math.floor(i / 8) * cell, y + i % 8 * cell];
+  const cell = 15.6, left = 195, gap = 28, edge = left + 62 * cell + gap + 5.5, spot = (i, x, y) => [x + Math.floor(i / 8) * cell, y + i % 8 * cell];
   const group = (total, resolved, x, y, fill, missing) => Array.from({length:total}, (_, i) => {
     const [cx, cy] = spot(i, x, y).map(v => v.toFixed(1));
-    return missing ? `<circle cx="${cx}" cy="${cy}" r="4.6" fill="none" stroke="${t.ink}" stroke-opacity=".38" stroke-width="1.6"/>` : `<circle cx="${cx}" cy="${cy}" r="5.5"${i < resolved ? ` fill="${fill}"` : ' opacity=".2"'}/>`;
+    return missing ? `<circle cx="${cx}" cy="${cy}" r="4.6" fill="none" stroke="${t.ink}" stroke-opacity=".38" stroke-width="1.6"/>` : `<circle cx="${cx}" cy="${cy}" r="5.5"${i < resolved ? ` fill="${fill}"` : ' opacity=".34"'}/>`;
   }).join("");
   const right = left + 57 * cell + gap;
-  const row = (y, month, total, extra) => text(month, 22, y + 26, 40, {fill:t.soft}) + text(String(total), 18, y + 112, 98, {fill:t.ink, track:-.05}) +
-    `<g fill="${t.ink}">${group(452, 371, left, y, t.ink)}${group(MISSING, extra, right, y, t.ship, !extra)}</g>`;
-  const body = text("452 submitted in both", left - 6, 44, 40, {fill:t.ink}) + text("48 only in June", 1171, 44, 40, {fill:t.ink, anchor:"end"}) +
-    row(86, "April", 371, 0) + row(262, "June", 408, EXTRA) +
-    text("371 in each, 353 of them the same", left - 6, 440, 40, {fill:t.soft}) + text("all 37 extra", 1171, 440, 44, {fill:t.ship, weight:650, anchor:"end"});
+  const row = (y, extra) => `<g fill="${t.ink}">${group(452, 371, left, y, t.ink)}${group(MISSING, extra, right, y, t.ship, !extra)}</g>`;
+  const months = (each, a, b) => each(a, "April", "371") + each(b, "June", "408");
+  const desk = months((y, month, total) => small(month, 2, y + 22, t.soft) + figure(total, 0, y + 76, t.ink), 100, 276) +
+    small("452 submitted in both", left - 5, 58, t.ink) + small("48 only in June", edge, 58, t.ink, {anchor:"end"}) +
+    small("371 in each, 353 of them the same", left - 5, 420, t.soft) + label("all 37 extra", edge, 420, t.ship, {anchor:"end"});
+  const phone = months((y, month, total) => text(month, -2, y + 26, 40, {fill:t.soft}) + text(total, -6, y + 112, 98, {fill:t.ink, track:-.05}), 86, 262) +
+    text("452 submitted in both", left - 6, 44, 40, {fill:t.ink}) + text("48 only in June", edge, 44, 40, {fill:t.ink, anchor:"end"}) +
+    text("371 in each, 353 of them the same", left - 6, 444, 40, {fill:t.soft}) + text("all 37 extra", edge, 444, 44, {fill:t.ship, weight:650, anchor:"end"});
+  const body = row(86, 0) + row(262, EXTRA) + type(desk, phone);
   return svg(1200, 462, "OpenHands resolved 371 issues in April and 408 in June. All 37 extra came from the 48 issues April never submitted.", {body});
 }
 
