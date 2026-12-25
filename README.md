@@ -1,6 +1,8 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-dark.svg">
-  <img src="assets/poster-light.svg" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse. Under the name runs a line of evidence from a real test." width="100%">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/poster-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-dark.gif">
+  <img src="assets/poster-light.gif" alt="Ajay Surya Senthilrajan. Applied AI engineer, Bengaluru. I build AI agents, and the tools that tell you when they got worse. Under the name runs a line of evidence from a real test." width="100%">
 </picture>
 
 <sub>The line under my name is a real ARCI test: 480 checks of a smaller model, still undecided at the end.</sub>
