@@ -15,7 +15,8 @@ if (!chrome) throw Error("Set CHROME to the path of Chrome");
 
 // Runs in the page, where the browser draws the frames.
 async function animate({source, page, exact, phone, W, H}) {
-  const STEP = 3, FADE = .6, RUN = 4.8, LAND = .7, REST = 140;             // STEP and REST in 1/100 s, the others in seconds
+  // All of it together takes less than 5 seconds, because GitHub shows no pause button beside it.
+  const STEP = 3, FADE = .4, RUN = 3.4, LAND = .5, REST = 60;              // STEP and REST in 1/100 s, the others in seconds
   const DIM = .3, LEVELS = 3;                                              // colour before an answer, and the steps in which it comes
   const doc = new DOMParser().parseFromString(source, "image/svg+xml"), find = q => doc.querySelector(q);
   doc.querySelectorAll("style").forEach(style => style.remove());          // the still picture, without its own animation
