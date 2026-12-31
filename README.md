@@ -95,9 +95,9 @@ Software Engineer, ML
 | Project | What I did |
 | :--- | :--- |
 | **Pydantic AI**<br>Fixed | The same evaluation showed 50% in its summary and 25% when compared with itself. I [traced it to a weighting bug](https://github.com/pydantic/pydantic-ai/issues/18979). The project’s [merged fix](https://github.com/pydantic/pydantic-ai/pull/19279) credits my diagnosis. |
+| **Microsoft Waza**<br>Merged | I proposed tests for its release rule, and the project [accepted the issue](https://github.com/microsoft/waza/issues/1568). My [pull request](https://github.com/microsoft/waza/pull/1577) checks that an exact tie at the allowed loss passes and a result just outside it does not. It was merged on 30 December 2026. |
 | **Inspect AI**<br>Merged | I added ARCI to its [list of extensions](https://github.com/UKGovernmentBEIS/inspect_ai/pull/6564). It was merged on 17 November 2026. |
 | **τ²-Bench**<br>Test added, pull request open | In someone else’s pull request, I found [a case the new scoring tests missed](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7952899074): an agent that buys too much mobile data. The author [reproduced it and added the test](https://github.com/sierra-research/tau2-bench/pull/893#issuecomment-7958198107). |
-| **Microsoft Waza**<br>Pull request open | I proposed tests for its release rule, and the project [accepted the issue](https://github.com/microsoft/waza/issues/1568). My [pull request](https://github.com/microsoft/waza/pull/1577) checks that an exact tie at the allowed loss passes and a result just outside it does not. |
 | **Ragas**<br>Pull request open | If one row has no score for a metric, the results can lose that metric or crash. My [fix with tests](https://github.com/vibrantlabsai/ragas/pull/3294) has been open since 21 December 2026. |
 | **OpenHands**<br>My own comparison | This coding agent resolved 37 more SWE-bench issues in June than in April. I found that [all 37 came from 48 issues](showcase/EVIDENCE.md#where-did-37-more-resolved-issues-come-from) that the April run never submitted. On the other 452, the totals were equal. |
 
