@@ -23,6 +23,19 @@ const GAPS = [0, -1, 2, 0, -1, 3, -1, 3, -3, -4, 2, -1, -2, -5, 0, 0, -2, 0, 0, 
 const WORSE = GAPS.filter(gap => gap / 16 <= -.1).length, BETTER = GAPS.filter(gap => gap / 16 >= .1).length;
 assert.deepEqual([GAPS.length, WORSE, BETTER], [28, 7, 8]);
 
+// ARCI, Random Launch Order. 40 recorded rounds of two launches, one after the other: how many of the 15 real tasks passed in
+// the first launch of a round (easy conditions) and in the second one (hard conditions). Both were the same version.
+// The rows T07/... in https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/live/result/launches.csv
+const GOOD = Array(40).fill(14), BAD = [10, 7, 9, 9, 8, 9, 10, 9, 9, 7, 7, 9, 7, 6, 8, 8, 8, 8, 10, 10, 8, 9, 8, 8, 8, 9, 8, 9, 10, 9, 9, 9, 8, 8, 8, 7, 9, 8, 9, 6];
+// Which version gets the first launch of a round, O for old and N for new. The second line is the first draw of a fixed seed.
+// Nobody picked it, and it is not an even one. In Python: r = random.Random(1); [r.random() < .5 for _ in range(40)], True is O.
+const OLD_FIRST = "O".repeat(40), DRAWN = "ONNOOONNOONONOONONNOONNOOOOOOOOOOOOONNNO";
+// The answers of ARCI 3.16.0 to these rounds, with a limit of 10 points: of its default rule to the first order, and of --rule random-order
+// to the second one. The default rule has no answer to the second order after 40 rounds. The words below the picture say so.
+const ORDERS = [{order:OLD_FIRST, answer:"stop", round:4}, {order:DRAWN, answer:"ship", round:35}];
+const passed = (order, side) => [...order].reduce((sum, first, i) => sum + (first === side ? GOOD : BAD)[i], 0);
+assert.deepEqual([OLD_FIRST, DRAWN].map(order => [order.length, passed(order, "O"), passed(order, "N")]), [[40, 560, 335], [40, 482, 413]]);
+
 // OpenHands on SWE-bench Verified. How to rebuild these counts: showcase/EVIDENCE.md
 const BOTH = 353, APRIL_ONLY = 18, JUNE_ONLY = 18, NEITHER = 63, MISSING = 48, EXTRA = 37;
 assert.deepEqual([BOTH + APRIL_ONLY + JUNE_ONLY + NEITHER, BOTH + APRIL_ONLY, BOTH + JUNE_ONLY, BOTH + JUNE_ONLY + EXTRA], [452, 371, 371, 408]);
@@ -87,36 +100,80 @@ function arci(t) {
   return svg(1200, 500, "One real test. The bigger model passed 96 of 96 checks, the smaller one 70 of 96. ARCI says stop.", {...picture, css:css(picture, 3.05), body});
 }
 
-// The three pictures below are small and stand in a column of text, so their type is as big as that text. Two units are one pixel.
+// The next three pictures stand in a column of text, so their type is as big as that text. Each one is drawn twice: 1200 units wide
+// for a desk, where they are about 830 px, and 716 units wide for a phone, where two units are one pixel. On a phone the README
+// picks them by the theme of the phone and not by that of GitHub, so there they bring their own background.
+const DESK = {wide:1200, type:23}, PHONE = {wide:716, type:29};
 const TEXT = 31, TRACK = -.008;
-const cell = (x, y, wide, t, guess) => `<rect x="${x.toFixed(1)}" y="${y}" width="${wide.toFixed(1)}" height="48" rx="7" stroke="${t.ship}" stroke-width="2.4" ${guess ? 'fill="none" stroke-dasharray="6 5.2"' : `fill="${t.ship}" fill-opacity=".12"`}/>`;
+const strong = {weight:650, track:-.01}, plain = {track:-.006};
+const cell = (x, y, wide, t, guess, high = 48) => `<rect x="${x.toFixed(1)}" y="${y}" width="${wide.toFixed(1)}" height="${high}" rx="7" stroke="${t.ship}" stroke-width="2.4" ${guess ? 'fill="none" stroke-dasharray="6 5.2"' : `fill="${t.ship}" fill-opacity=".12"`}/>`;
+const dotted = (from, to, y, t) => `<path fill="none" stroke="${t.ink}" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 9" d="M${from} ${y}H${to}"/>`;
 
-// Nothing had changed in any of these tests, and one run still showed a gap.
-function gaps(t) {
-  const left = 16, step = 32, zero = 132, point = 3.1, end = left + 27 * step, tone = gap => gap / 16 <= -.1 ? t.stop : gap / 16 >= .1 ? t.ship : t.ink;
-  const rim = side => `<path fill="none" stroke="${t.ink}" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 9" d="M4 ${zero - side * 10 * point}H${end + 14}"/>`;
-  const level = `<path stroke="${t.ink}" stroke-opacity=".4" stroke-width="1.6" d="M4 ${zero}H${end + 14}"/>`;
+// Nothing had changed in any of these tests, and one run still showed a gap. The letters have no minus sign, so –10 has a dash.
+function gaps(t, {wide, type}) {
+  const desk = wide > 1000, point = desk ? 2.9 : 3.3, zero = desk ? 120 : 136, left = 12, end = wide - (desk ? 124 : 72), step = (end - 12 - left) / 27;
+  const tone = gap => gap / 16 <= -.1 ? t.stop : gap / 16 >= .1 ? t.ship : t.ink, at = i => +(left + i * step).toFixed(1);
   const stems = GAPS.map((gap, i) => {
-    const x = left + i * step, y = +(zero - gap * 6.25 * point).toFixed(1);
-    return (gap ? `<path stroke="${tone(gap)}" stroke-width="4.6" stroke-linecap="round" d="M${x} ${zero}V${y}"/>` : "") + `<circle cx="${x}" cy="${y}" r="7" fill="${tone(gap)}"/>`;
+    const y = +(zero - gap * 6.25 * point).toFixed(1);
+    return (gap ? `<path stroke="${tone(gap)}" stroke-width="5" stroke-linecap="round" d="M${at(i)} ${zero}V${y}"/>` : "") + `<circle cx="${at(i)}" cy="${y}" r="7.5" fill="${tone(gap)}"/>`;
   }).join("");
-  const rest = GAPS.length - WORSE - BETTER, middle = left + (WORSE + 5.8) * step, worse = left + 3.6 * step, better = left + 24.5 * step;
-  const words = (size, low, wide) => text(`${WORSE} looked worse`, worse, low, size, {fill:t.stopWord, weight:650, track:-.01}) + text(wide ? `${rest} within 10 points` : `${rest} within 10`, middle + (wide ? 20 : 60), low, size, {fill:t.soft, track:-.006}) +
-    text(`${BETTER} looked better`, better, wide ? 76 : 70, size, {fill:t.shipWord, weight:650, track:-.01, anchor:"end"}) + [["+10", 1], ["-10", -1], ...wide ? [["0", 0]] : []].map(([label, side]) => text(label, 960, zero - side * 10 * point + size * .35, size, {fill:t.soft, track:-.006, anchor:"end"})).join("");
-  return svg(960, 244, `Nothing had changed in 28 tests. After one run, ${WORSE} looked worse by 10 points or more, ${BETTER} looked better and ${rest} stayed within 10 points.`, {body:rim(1) + rim(-1) + level + stems + type(words(28, 210, true), words(38, 218, false)), phone:400});
+  const rest = GAPS.length - WORSE - BETTER, high = desk ? 222 : 250;
+  const lines = dotted(4, end, zero - 10 * point, t) + dotted(4, end, zero + 10 * point, t) + `<path stroke="${t.ink}" stroke-opacity=".5" stroke-width="1.6" d="M4 ${zero}H${end}"/>` +
+    [[desk ? "+10 points" : "+10", 1], ["0", 0], ["–10", -1]].map(([label, side]) => text(label, wide - 2, zero - side * 10 * point + type * .35, type, {fill:t.soft, ...plain, anchor:"end"})).join("");
+  // The words stand over or under their own dots, on the side where there is room.
+  const words = desk ? text(`${WORSE} copies looked worse`, at(0) - 10, zero - 46, type, {fill:t.stopWord, ...strong}) + text(`${rest} within 10 points`, at(WORSE), zero + 62, type, {fill:t.soft, ...plain}) +
+      text(`${BETTER} copies looked better`, at(27) + 8, zero + 62, type, {fill:t.shipWord, ...strong, anchor:"end"})
+    : text(`${WORSE} looked worse`, at(0) - 8, zero - 56, type, {fill:t.stopWord, ...strong}) + text(`${rest} within 10 points`, at(WORSE) - 6, zero + 74, type, {fill:t.soft, ...plain}) +
+      text(`${BETTER} looked better`, at(27) + 8, zero + 74, type, {fill:t.shipWord, ...strong, anchor:"end"});
+  return svg(wide, high, `Nothing had changed in 28 tests. After one run, ${WORSE} copies looked worse by 10 points or more, ${BETTER} looked better and ${rest} stayed within 10 points.`, {body:lines + stems + words});
+}
+
+// The same 40 recorded rounds twice, as a comb: the bars of the old version above, those of the new one below. A bar is one
+// launch, and its length is the number of tasks that passed. The line in the middle runs until ARCI has an answer, as in the banner.
+function order(t, {wide, type}) {
+  const desk = wide > 1000, left = desk ? 158 : 4, right = desk ? wide - 124 : wide - 4, pitch = (right - left) / 40, bar = pitch * .56;
+  const task = desk ? 5.6 : 7, gap = desk ? 17 : 20, side = 15 * task + gap, start = left + (desk ? 0 : 8), big = type + 3;
+  const comb = ({order:first, answer, round}, zero, title, says, why) => {
+    const tone = answer === "ship" ? t.ship : t.stop, word = answer === "ship" ? t.shipWord : t.stopWord, stop = +(left + round * pitch).toFixed(1);
+    const bars = launch => [...first].map((who, i) => {
+      const up = (who === "O") === (launch === GOOD), long = launch[i] * task;
+      return `M${(left + (i + .5) * pitch).toFixed(1)} ${+(up ? zero - gap : zero + gap).toFixed(1)}v${+(up ? -long : long).toFixed(1)}`;
+    }).join("");
+    const rows = [["O", "Old version", -1], ["N", "New version", 1]].map(([who, name, down]) => {
+      const share = Math.round(passed(first, who) / 6) + "%", y = zero + (desk ? down * (gap + 7 * task) : down < 0 ? -side - 18 : side + 34);
+      return desk ? text(name, 2, y + 8, type, {fill:t.ink, ...plain}) + text(share, wide - 2, y + 6, 38, {fill:t.ink, track:-.03, anchor:"end"}) + text("passed", wide - 2, y + 32, type, {fill:t.soft, ...plain, anchor:"end"})
+        : text(name, left, y, type, {fill:t.soft, ...plain}) + text(share + " passed", right, y, type, {fill:t.ink, ...plain, anchor:"end"});
+    }).join("");
+    const head = zero - side - (desk ? 32 : 118);
+    const words = desk ? text(title, 2, head, big, {fill:t.ink, ...strong}) + text(says, wide - 2 - width(why, big, plain) - 10, head, big, {fill:word, ...strong, anchor:"end"}) + text(why, wide - 2, head, big, {fill:t.soft, ...plain, anchor:"end"})
+      : text(title, left, head, big, {fill:t.ink, ...strong}) + text(says, left, head + 44, big, {fill:word, ...strong}) + text(why, left + width(says, big, strong) + 10, head + 44, big, {fill:t.soft, ...plain});
+    return words + rows + `<g fill="none" stroke="${t.ink}" stroke-width="${bar.toFixed(1)}"><path d="${bars(GOOD)}"/><path stroke-opacity=".5" d="${bars(BAD)}"/></g>` +
+      dotted(stop, right, zero, t) + `<path stroke="${t.ink}" stroke-width="5.5" stroke-linecap="round" d="M${start} ${zero}H${stop}"/><circle cx="${start}" cy="${zero}" r="8" fill="${t.ink}"/>` +
+      `<circle cx="${stop}" cy="${zero}" r="24" fill="${tone}" opacity=".2"/><circle cx="${stop}" cy="${zero}" r="13" fill="${tone}" stroke="${t.page}" stroke-width="4.4"/>`;
+  };
+  const top = side + (desk ? 56 : 146), next = 2 * side + (desk ? 98 : 232), high = Math.ceil(top + next + side + (desk ? 56 : 184)), [fixed, drawn] = ORDERS;
+  const key = (desk ? ["The new version is an identical copy. Each bar is one run of 15 tasks: longer means more passed. Grey: a bad moment."]
+    : ["The new version is an identical copy. Each bar is", "one run of 15 tasks: longer means more passed.", "Grey: a bad moment."]).map((words, i, all) => text(words, desk ? 2 : left, high - 8 - (all.length - 1 - i) * 38, type, {fill:t.soft, ...plain})).join("");
+  return svg(wide, high, "The same 40 recorded rounds twice. If the old version always went first, it would pass 93% and its identical copy 56%, and ARCI’s default rule would say stop after 4 rounds, which is wrong. If chance decides, the old version goes first in 26 of the 40 rounds. It is 80% and 69%, and Random Launch Order says ship after 35 rounds, which is right.",
+    {body:comb(fixed, top, desk ? "ARCI’s default rule, if the old version always went first" : "ARCI’s default rule, old version always first", "Stop after 4 rounds,", "wrong") + comb(drawn, top + next, desk ? "Random Launch Order, if chance decides who goes first" : "Random Launch Order, chance decides", "Ship after 35 rounds,", "right") + key});
 }
 
 // The box that the OCR model returns, and in it the ones that I added. The sentence is an example.
-function boxes(t) {
-  const missed = "at";
-  let x = 18, body = "";
-  for (const word of ["Room", "4", "was", "cleaned", "on", "Monday", missed, "noon"]) {
-    const wide = width(word, TEXT, {track:TRACK}) + 16;
-    body += cell(x, 16, wide, t, word === missed) + text(word, x + 8, 50, TEXT, {fill:t.ink, track:TRACK});
-    x += wide + 10;
-  }
-  const all = Math.ceil(x + 8);
-  return svg(all, 80, "PaddleOCR-VL gives one box for a whole text. I added a box for each word.", {body:`<rect x="2" y="2" width="${all - 4}" height="76" rx="12" fill="none" stroke="${t.ink}" stroke-opacity=".45" stroke-width="2.4"/>` + body});
+function boxes(t, {wide, type}) {
+  const missed = "at", desk = wide > 1000, size = desk ? 23.4 : 29.6, pad = size * .26, gap = size * .32, high = size * 1.55, frame = size * 2.5;
+  const line = (x0, y, mine) => {
+    let x = x0 + size * .55, body = "";
+    for (const word of ["Room", "4", "was", "cleaned", "on", "Monday", missed, "noon"]) {
+      const long = width(word, size, {track:TRACK}) + 2 * pad;
+      body += (mine ? cell(x, +(y + (frame - high) / 2).toFixed(1), long, t, word === missed, +high.toFixed(1)) : "") + text(word, x + pad, y + frame / 2 + size * .35, size, {fill:t.ink, track:TRACK});
+      x += long + gap;
+    }
+    const all = x - gap + size * .55 - x0;
+    return `<rect x="${x0}" y="${y}" width="${all.toFixed(1)}" height="${frame.toFixed(1)}" rx="10" fill="none" stroke="${t.ink}" stroke-opacity=".55" stroke-width="2.4"/>` + body;
+  };
+  const label = (words, x, y, fill, more) => text(words, x, y, type, {fill, ...plain, ...more}), x = desk ? 638 : 2, y = desk ? 42 : 186;
+  return svg(wide, desk ? 104 : 264, "PaddleOCR-VL gives one box for a whole text. I added a box for each word.",
+    {body:label("The model gives one box for the line", 2, desk ? 24 : 26, t.soft) + line(2, 42, false) + label("I added a box for each word", x, y - 18, t.shipWord, strong) + line(x, y, true)});
 }
 
 // What the regulatory assistant has to remember: which sites the question means. An illustration.
@@ -147,7 +204,11 @@ function openhands(t) {
   return svg(1200, 462, "OpenHands resolved 371 issues in April and 408 in June. All 37 extra came from the 48 issues April never submitted.", {body});
 }
 
-const pictures = Object.entries({poster, "poster-phone":posterPhone, memory, boxes, gaps, arci, openhands}).flatMap(([name, draw]) => Object.entries(themes).map(([mode, t]) => [`${name}-${mode}.svg`, draw(t)]));
+const paper = (picture, t) => picture.replace(/(viewBox="0 0 (\d+) (\d+)".*?<\/title>.*?<\/style>)/, `$1<path fill="${t.page}" d="M0 0h$2v$3H0z"/>`);
+const both = draw => [t => draw(t, DESK), t => paper(draw(t, PHONE), t)];
+const [gapsDesk, gapsPhone] = both(gaps), [orderDesk, orderPhone] = both(order), [boxesDesk, boxesPhone] = both(boxes);
+const pictures = Object.entries({poster, "poster-phone":posterPhone, gaps:gapsDesk, "gaps-phone":gapsPhone, order:orderDesk, "order-phone":orderPhone,
+  boxes:boxesDesk, "boxes-phone":boxesPhone, memory, arci, openhands}).flatMap(([name, draw]) => Object.entries(themes).map(([mode, t]) => [`${name}-${mode}.svg`, draw(t)]));
 assert(["--write", "--check"].includes(process.argv[2]), "Usage: node assets/src/draw.mjs --write|--check");
 for (const [name, picture] of pictures) {
   const file = new URL("../" + name, import.meta.url);
