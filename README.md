@@ -40,7 +40,7 @@ I checked ARCI on 51 comparisons of another project’s agent, with real changes
 
 It doesn’t catch all harm. In 12 of the model switches, the agent lost 5 points or more, and the limit was 5. ARCI stopped 6 of them and couldn’t tell about the other 6. [Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/decafclaw_history/README.md)
 
-### The newest part: Random Launch Order
+### When the model service has a bad minute: Random Launch Order
 
 In each round, the two versions run one after the other. If the model service has a bad minute during one of them, many tasks fail at once, and that version looks worse than it is. With Random Launch Order, chance decides in each round which version runs first, and the maths uses that draw. ARCI’s other rules mix the order too, but their maths doesn’t use it. The tasks themselves are not shuffled.
 
@@ -55,9 +55,17 @@ Nothing changed here, so ship is right. By chance, the old version went first in
 
 **The live test.** I collected 14,880 fresh answers of one model and switched between good and bad moments on purpose. With the limit set exactly at the real loss, Random Launch Order said ship wrongly in 0.86% of 20,000 replays and stop wrongly in 0.74%. It promises at most 2.5% for each. ARCI’s default rule makes no promise for such moments, and it was wrong in 35.64%.
 
-**The price and the limits.** The new rule needs more rounds and has no answer more often. With a loss 10 points away from the limit, it was right in 75.9% of the replays, and the default rule in 91.7%. The tasks must not influence each other, and an outage can still hide a real loss. No outside specialist has checked the proof yet. Read [how it works](https://arcievals.com/research/random-launch-order/), [the live test](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/live/README.md) or [all numbers and limits](showcase/EVIDENCE.md#random-launch-order).
+**The price and the limits.** This rule needs more rounds and has no answer more often. With a loss 10 points away from the limit, it was right in 75.9% of the replays, and the default rule in 91.7%. The tasks must not influence each other, and an outage can still hide a real loss. No outside specialist has checked the proof yet. Read [how it works](https://arcievals.com/research/random-launch-order/), [the live test](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/live/README.md) or [all numbers and limits](showcase/EVIDENCE.md#random-launch-order).
 
-ARCI is a Python package on PyPI and a GitHub Action, under the Apache-2.0 licence. Random Launch Order is an option since version 3.16.0: `--rule random-order`.
+### The newest part: Random Case Draw
+
+Many tasks of an agent pass every time or fail every time, and running them again teaches little. Random Case Draw doesn’t run the whole list again and again. It draws one task at a time, runs it with both versions, and stops when it knows enough. Tasks that sometimes pass and sometimes fail are drawn more often.
+
+I replayed recorded answers of two real projects. With the real loss 10 points away from the limit, it was right every time, and so was ARCI’s default rule. On average, it needed 3.9 runs of the whole list, and the default rule 5.2. In the other project it was 7.1 against 8.3.
+
+Near the limit, another rule is right more often. There has been no live test yet. The program Lean has checked the proof behind the 2.5% limit, and no outside specialist has. Read [how it works, with a picture](https://arcievals.com/research/random-case-draw/).
+
+ARCI is a Python package on PyPI and a GitHub Action, under the Apache-2.0 licence. Both rules are options of its command line: `--rule random-order` since version 3.16.0, and `--rule random-cases` since 3.17.0.
 
 **[Website](https://arcievals.com/)** &emsp; **[Code](https://github.com/ajaysurya1221/agent-reliability-ci)** &emsp; **[Run it in CI](https://arcievals.com/guides/ai-agent-regression-testing/)**
 
